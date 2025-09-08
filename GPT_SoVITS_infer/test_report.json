@@ -1,0 +1,256 @@
+{
+  "total_tests": 41,
+  "passed_tests": 34,
+  "failed_tests": 7,
+  "success_rate": 82.92682926829268,
+  "total_time": 211.7177050113678,
+  "test_results": {
+    "导入 TTS_infer_pack.TTS": {
+      "passed": true,
+      "details": "包含: TTS, TTS_Config",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.733385"
+    },
+    "导入 TTS_infer_pack.TextPreprocessor": {
+      "passed": true,
+      "details": "包含: TextPreprocessor",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.733385"
+    },
+    "导入 TTS_infer_pack.text_segmentation_method": {
+      "passed": true,
+      "details": "包含: splits",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.733385"
+    },
+    "导入 AR.models.t2s_lightning_module": {
+      "passed": true,
+      "details": "包含: Text2SemanticLightningModule",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.734386"
+    },
+    "导入 BigVGAN.bigvgan": {
+      "passed": true,
+      "details": "包含: BigVGAN",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.734386"
+    },
+    "导入 feature_extractor.cnhubert": {
+      "passed": true,
+      "details": "包含: CNHubert",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.734386"
+    },
+    "导入 text.cleaner": {
+      "passed": true,
+      "details": "包含: clean_text",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.734386"
+    },
+    "导入 text": {
+      "passed": true,
+      "details": "包含: cleaned_text_to_sequence",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.734386"
+    },
+    "导入 module.models": {
+      "passed": true,
+      "details": "包含: SynthesizerTrn, SynthesizerTrnV3, Generator",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.735384"
+    },
+    "导入 tools_manager": {
+      "passed": true,
+      "details": "包含: import_tools_module, print_tools_usage_report",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.737384"
+    },
+    "导入 sv": {
+      "passed": true,
+      "details": "包含: SV",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.737384"
+    },
+    "工具模块 my_utils": {
+      "passed": true,
+      "details": "包含属性: load_audio",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.737384"
+    },
+    "工具模块 audio_sr": {
+      "passed": true,
+      "details": "包含属性: AP_BWE",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.738384"
+    },
+    "工具模块 i18n.i18n": {
+      "passed": true,
+      "details": "包含属性: I18nAuto",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.738384"
+    },
+    "工具模块 assets": {
+      "passed": true,
+      "details": "包含属性: css",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.739384"
+    },
+    "TTS_Config 创建": {
+      "passed": true,
+      "details": "设备: cuda, 半精度: True, 版本: v2",
+      "error": "",
+      "timestamp": "2025-08-18T02:49:35.764119"
+    },
+    "文本清理 1": {
+      "passed": false,
+      "details": "",
+      "error": "[WinError 183] 当文件已存在时，无法创建该文件。: 'D:\\\\GPT-SoVITS\\\\GPT-SoVITS-v2_ProPlus\\\\GPT_SoVITS_infer\\\\text\\\\G2PWModel_1.1' -> 'D:\\\\GPT-SoVITS\\\\GPT-SoVITS-v2_ProPlus\\\\GPT_SoVITS_infer\\\\text\\\\G2PWModel'",
+      "timestamp": "2025-08-18T02:50:25.673402"
+    },
+    "文本清理 2": {
+      "passed": false,
+      "details": "",
+      "error": "[WinError 183] 当文件已存在时，无法创建该文件。: 'D:\\\\GPT-SoVITS\\\\GPT-SoVITS-v2_ProPlus\\\\GPT_SoVITS_infer\\\\text\\\\G2PWModel_1.1' -> 'D:\\\\GPT-SoVITS\\\\GPT-SoVITS-v2_ProPlus\\\\GPT_SoVITS_infer\\\\text\\\\G2PWModel'",
+      "timestamp": "2025-08-18T02:51:16.260245"
+    },
+    "文本清理 3": {
+      "passed": false,
+      "details": "",
+      "error": "[WinError 183] 当文件已存在时，无法创建该文件。: 'D:\\\\GPT-SoVITS\\\\GPT-SoVITS-v2_ProPlus\\\\GPT_SoVITS_infer\\\\text\\\\G2PWModel_1.1' -> 'D:\\\\GPT-SoVITS\\\\GPT-SoVITS-v2_ProPlus\\\\GPT_SoVITS_infer\\\\text\\\\G2PWModel'",
+      "timestamp": "2025-08-18T02:52:03.161135"
+    },
+    "文本清理 4": {
+      "passed": false,
+      "details": "",
+      "error": "[WinError 183] 当文件已存在时，无法创建该文件。: 'D:\\\\GPT-SoVITS\\\\GPT-SoVITS-v2_ProPlus\\\\GPT_SoVITS_infer\\\\text\\\\G2PWModel_1.1' -> 'D:\\\\GPT-SoVITS\\\\GPT-SoVITS-v2_ProPlus\\\\GPT_SoVITS_infer\\\\text\\\\G2PWModel'",
+      "timestamp": "2025-08-18T02:52:48.915332"
+    },
+    "路径检查: TTS推理包": {
+      "passed": true,
+      "details": "路径存在: D:\\GPT-SoVITS\\GPT-SoVITS-v2_ProPlus\\GPT_SoVITS_infer\\TTS_infer_pack",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.916327"
+    },
+    "路径检查: AR模型": {
+      "passed": true,
+      "details": "路径存在: D:\\GPT-SoVITS\\GPT-SoVITS-v2_ProPlus\\GPT_SoVITS_infer\\AR",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.917298"
+    },
+    "路径检查: BigVGAN模型": {
+      "passed": true,
+      "details": "路径存在: D:\\GPT-SoVITS\\GPT-SoVITS-v2_ProPlus\\GPT_SoVITS_infer\\BigVGAN",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.917298"
+    },
+    "路径检查: 特征提取器": {
+      "passed": true,
+      "details": "路径存在: D:\\GPT-SoVITS\\GPT-SoVITS-v2_ProPlus\\GPT_SoVITS_infer\\feature_extractor",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.918312"
+    },
+    "路径检查: 文本处理": {
+      "passed": true,
+      "details": "路径存在: D:\\GPT-SoVITS\\GPT-SoVITS-v2_ProPlus\\GPT_SoVITS_infer\\text",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.918312"
+    },
+    "路径检查: 核心模块": {
+      "passed": true,
+      "details": "路径存在: D:\\GPT-SoVITS\\GPT-SoVITS-v2_ProPlus\\GPT_SoVITS_infer\\module",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.918312"
+    },
+    "路径检查: 工具模块": {
+      "passed": true,
+      "details": "路径存在: D:\\GPT-SoVITS\\GPT-SoVITS-v2_ProPlus\\GPT_SoVITS_infer\\tools",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.919298"
+    },
+    "路径检查: 预训练模型": {
+      "passed": true,
+      "details": "路径存在: D:\\GPT-SoVITS\\GPT-SoVITS-v2_ProPlus\\GPT_SoVITS_infer\\pretrained_models",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.919298"
+    },
+    "路径检查: 配置文件": {
+      "passed": true,
+      "details": "路径存在: D:\\GPT-SoVITS\\GPT-SoVITS-v2_ProPlus\\GPT_SoVITS_infer\\configs",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.919298"
+    },
+    "路径检查: ERes2Net模型": {
+      "passed": true,
+      "details": "路径存在: D:\\GPT-SoVITS\\GPT-SoVITS-v2_ProPlus\\GPT_SoVITS_infer\\eres2net",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.919298"
+    },
+    "Python路径: 当前目录": {
+      "passed": true,
+      "details": "当前目录在sys.path中: D:\\GPT-SoVITS\\GPT-SoVITS-v2_ProPlus\\GPT_SoVITS_infer",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.920298"
+    },
+    "错误处理: 不存在的模块": {
+      "passed": true,
+      "details": "正确返回None而不是抛出异常",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.921324"
+    },
+    "错误处理: 缺失模型配置": {
+      "passed": true,
+      "details": "TTS_Config能够优雅处理缺失的模型文件",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.922326"
+    },
+    "性能: tools_manager 导入速度": {
+      "passed": true,
+      "details": "导入时间: 0.00秒",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.923323"
+    },
+    "性能: TTS_infer_pack.TTS 导入速度": {
+      "passed": true,
+      "details": "导入时间: 0.00秒",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.923323"
+    },
+    "性能: AR.models.t2s_lightning_module 导入速度": {
+      "passed": true,
+      "details": "导入时间: 0.00秒",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.923323"
+    },
+    "性能: text.cleaner 导入速度": {
+      "passed": true,
+      "details": "导入时间: 0.00秒",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.923323"
+    },
+    "性能: 工具管理器效率": {
+      "passed": true,
+      "details": "平均导入时间: 0.000秒",
+      "error": "",
+      "timestamp": "2025-08-18T02:52:48.924322"
+    },
+    "接口: Web推理接口": {
+      "passed": false,
+      "details": "",
+      "error": "导入失败: 'config'",
+      "timestamp": "2025-08-18T02:52:52.056458"
+    },
+    "接口: 命令行推理接口": {
+      "passed": false,
+      "details": "",
+      "error": "导入失败: 'config'",
+      "timestamp": "2025-08-18T02:52:54.066473"
+    },
+    "接口: GUI推理接口": {
+      "passed": false,
+      "details": "",
+      "error": "导入失败: No module named 'PyQt5'",
+      "timestamp": "2025-08-18T02:52:54.071473"
+    }
+  },
+  "timestamp": "2025-08-18T02:52:54.071473"
+}

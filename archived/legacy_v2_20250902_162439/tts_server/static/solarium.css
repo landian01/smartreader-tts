@@ -1,0 +1,146 @@
+/* Solarium 风格全局样式 */
+:root {
+  --sol-bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  --sol-card-bg: #fff;
+  --sol-card-radius: 28px;
+  --sol-card-shadow: 0 8px 32px 0 rgba(60,60,120,0.12), 0 1.5px 4px 0 rgba(60,60,120,0.08);
+  --sol-card-hover-shadow: 0 16px 48px 0 rgba(60,60,120,0.18), 0 3px 8px 0 rgba(60,60,120,0.10);
+  --sol-primary: #667eea;
+  --sol-accent: #764ba2;
+  --sol-success: #00f2fe;
+  --sol-danger: #f5576c;
+  --sol-font: 'SF Pro Display', 'PingFang SC', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --sol-text-main: #222;
+  --sol-text-light: #666;
+  --sol-border: #e1e5e9;
+  --sol-btn-radius: 20px;
+  --sol-btn-shadow: 0 2px 8px rgba(60,60,120,0.10);
+}
+
+body {
+  min-height: 100vh;
+  background: var(--sol-bg-gradient);
+  font-family: var(--sol-font);
+  color: var(--sol-text-main);
+  margin: 0;
+  padding: 0;
+}
+
+.sol-container {
+  max-width: 1280px;
+  margin: 40px auto;
+  background: rgba(255,255,255,0.92);
+  border-radius: var(--sol-card-radius);
+  box-shadow: var(--sol-card-shadow);
+  padding: 32px 40px;
+  backdrop-filter: blur(8px);
+}
+
+.sol-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.sol-title {
+  font-size: 2.6em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--sol-primary);
+  margin-bottom: 8px;
+}
+
+.sol-subtitle {
+  font-size: 1.2em;
+  color: var(--sol-text-light);
+  margin-bottom: 16px;
+}
+
+.sol-stats-bar {
+  display: flex;
+  justify-content: space-around;
+  gap: 32px;
+  margin-bottom: 32px;
+}
+
+.sol-stat {
+  background: var(--sol-card-bg);
+  border-radius: var(--sol-card-radius);
+  box-shadow: var(--sol-card-shadow);
+  padding: 24px 32px;
+  min-width: 180px;
+  text-align: center;
+  transition: box-shadow 0.2s;
+}
+
+.sol-stat:hover {
+  box-shadow: var(--sol-card-hover-shadow);
+}
+
+.sol-stat-label {
+  color: var(--sol-text-light);
+  font-size: 1em;
+  margin-bottom: 8px;
+}
+
+.sol-stat-value {
+  font-size: 2.2em;
+  font-weight: 600;
+  color: var(--sol-accent);
+}
+
+.sol-card {
+  background: var(--sol-card-bg);
+  border-radius: var(--sol-card-radius);
+  box-shadow: var(--sol-card-shadow);
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.sol-card:hover {
+  box-shadow: var(--sol-card-hover-shadow);
+  transform: translateY(-4px) scale(1.01);
+}
+
+.sol-btn {
+  display: inline-block;
+  padding: 12px 28px;
+  border: none;
+  border-radius: var(--sol-btn-radius);
+  background: linear-gradient(135deg, var(--sol-primary) 0%, var(--sol-accent) 100%);
+  color: #fff;
+  font-size: 1.1em;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--sol-btn-shadow);
+  transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.sol-btn:active {
+  transform: scale(0.97);
+}
+
+.sol-btn-success {
+  background: linear-gradient(135deg, var(--sol-success) 0%, var(--sol-primary) 100%);
+}
+
+.sol-btn-danger {
+  background: linear-gradient(135deg, var(--sol-danger) 0%, var(--sol-accent) 100%);
+}
+
+.sol-section {
+  margin-bottom: 40px;
+}
+
+@media (max-width: 900px) {
+  .sol-container {
+    padding: 16px 8px;
+  }
+  .sol-stats-bar {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .sol-card {
+    padding: 16px 8px;
+  }
+} 

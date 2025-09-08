@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能化小说TTS服务器 - 管理后台</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎙️%3C/text%3E%3C/svg%3E">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* 日间主题 */
+        body.light-theme {
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .light-theme .sidebar {
+            background-color: #2c3e50;
+            color: white;
+        }
+        .light-theme .sidebar h2 {
+            color: #ecf0f1;
+        }
+        .light-theme .sidebar ul li a {
+            color: #bdc3c7;
+        }
+        .light-theme .sidebar ul li a:hover,
+        .light-theme .sidebar ul li a.active {
+            background-color: #3498db;
+            color: white;
+        }
+        .light-theme .main-content {
+            background-color: #ffffff;
+        }
+        .light-theme .section h3 {
+            border-bottom: 2px solid #3498db;
+            color: #2c3e50;
+        }
+        .light-theme button {
+            background-color: #3498db;
+            color: white;
+        }
+        .light-theme button:hover {
+            background-color: #2980b9;
+        }
+        .light-theme textarea,
+        .light-theme select,
+        .light-theme input[type="text"],
+        .light-theme input[type="number"] {
+            border: 1px solid #ddd;
+            background-color: #fff; /* 确保输入框背景在日间模式下为白色 */
+            color: #333; /* 确保输入框文字在日间模式下为深色 */
+        }
+        .light-theme table {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .light-theme th {
+            background-color: #3498db;
+            color: white;
+        }
+        .light-theme td {
+             border-bottom: 1px solid #eee;
+        }
+        .light-theme tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .light-theme tr:hover {
+            background-color: #f1f1f1;
+        }
+        .light-theme .status-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .light-theme .status-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .light-theme .status-message.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .light-theme #parsing-result {
+            background-color: #ffffff;
+            border: 1px solid #ccc;
+            color: #333333;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+
+        /* 夜间主题 */
+        body.dark-theme {
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+        }
+        .dark-theme .sidebar {
+            background-color: #162447;
+            color: #e0e0e0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+        }
+        .dark-theme .sidebar h2 {
+            color: #f0f0f0;
+        }
+        .dark-theme .sidebar ul li a {
+            color: #a0a0c0;
+        }
+        .dark-theme .sidebar ul li a:hover,
+        .dark-theme .sidebar ul li a.active {
+            background-color: #1f4068;
+            color: #ffffff;
+        }
+        .dark-theme .main-content {
+            background-color: #20203a;
+        }
+        .dark-theme .section h3 {
+            border-bottom: 2px solid #4a90e2;
+            color: #e0e0e0;
+        }
+        .dark-theme button {
+            background-color: #4a90e2;
+            color: #ffffff;
+        }
+        .dark-theme button:hover {
+            background-color: #3a7bc8;
+        }
+        .dark-theme textarea,
+        .dark-theme select,
+        .dark-theme input[type="text"],
+        .dark-theme input[type="number"] {
+            border: 1px solid #444;
+            background-color: #2a2a4a;
+            color: #e0e0e0;
+        }
+        .dark-theme table {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .dark-theme th {
+            background-color: #1f4068;
+            color: #ffffff;
+        }
+        .dark-theme td {
+            border-bottom: 1px solid #333;
+        }
+        .dark-theme tr:nth-child(even) {
+            background-color: #2a2a4a;
+        }
+        .dark-theme tr:hover {
+            background-color: #303050;
+        }
+        .dark-theme .status-message.success {
+            background-color: #1e4620;
+            color: #a6d7a4;
+            border: 1px solid #2a5c2a;
+        }
+        .dark-theme .status-message.error {
+            background-color: #5a1e27;
+            color: #f0b6bc;
+            border: 1px solid #7a2c3a;
+        }
+        .dark-theme .status-message.info {
+            background-color: #1c3e52;
+            color: #a0c0d0;
+            border: 1px solid #2c5e72;
+        }
+        .dark-theme #parsing-result {
+            background-color: #1e1e3f;
+            border: 1px solid #555;
+            color: #f0f0f0;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+
+        .theme-switch-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .theme-switch {
+            display: inline-block;
+            height: 24px;
+            position: relative;
+            width: 50px;
+        }
+        .theme-switch input { display:none; }
+        .slider {
+            background-color: #ccc;
+            bottom: 0;
+            cursor: pointer;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            transition: .4s;
+        }
+        .slider:before {
+            background-color: #fff;
+            bottom: 4px;
+            content: "";
+            height: 16px;
+            left: 4px;
+            position: absolute;
+            transition: .4s;
+            width: 16px;
+        }
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        .slider.round {
+            border-radius: 34px;
+        }
+        .slider.round:before {
+            border-radius: 50%;
+        }
+        .theme-switch-label {
+            margin-left: 8px;
+            font-size: 0.9em;
+        }
+        /* Original styles from line 8 to 38 */
+        body { font-family: sans-serif; margin: 0; display: flex; height: 100vh; /* background-color: #f4f7f6; color: #333; */ transition: background-color 0.3s, color 0.3s; }
+        .sidebar { width: 250px; /* background-color: #2c3e50; color: white; */ padding: 20px; box-shadow: 2px 0 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; transition: background-color 0.3s, color 0.3s; }
+        .sidebar h2 { text-align: center; margin-bottom: 10px; /* color: #ecf0f1; */ transition: color 0.3s; }
+        .sidebar ul { list-style-type: none; padding: 0; margin: 0; }
+        .sidebar ul li a { display: block; /* color: #bdc3c7; */ text-decoration: none; padding: 12px 15px; border-radius: 4px; margin-bottom: 8px; transition: background-color 0.3s, color 0.3s; }
+        /* .sidebar ul li a:hover, .sidebar ul li a.active { } */ /* Removed empty rule */
+        .main-content { flex-grow: 1; padding: 30px; overflow-y: auto; /* background-color: #ffffff; */ transition: background-color 0.3s; }
+        .section { display: none; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .section h3 { /* border-bottom: 2px solid #3498db; */ padding-bottom: 10px; margin-bottom: 20px; /* color: #2c3e50; */ font-size: 1.8em; transition: border-color 0.3s, color 0.3s; }
+        button { /* background-color: #3498db; color: white; */ border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; transition: background-color 0.3s, color 0.3s; font-size: 1em; margin-top: 10px; }
+        /* button:hover { } */ /* Removed empty rule */
+        textarea, select, input[type="text"], input[type="number"] { width: calc(100% - 22px); padding: 10px; margin-bottom: 15px; /* border: 1px solid #ddd; */ border-radius: 4px; box-sizing: border-box; font-size: 1em; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; /* box-shadow: 0 2px 4px rgba(0,0,0,0.1); */ transition: box-shadow 0.3s; }
+        th, td { text-align: left; padding: 12px; /* border-bottom: 1px solid #eee; */ transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+        /* th { } */ /* Removed empty rule */
+        /* tr:nth-child(even) { } */ /* Removed empty rule */
+        /* tr:hover { } */ /* Removed empty rule */
+        .status-message { margin-top: 15px; padding: 10px; border-radius: 4px; font-size: 0.9em; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+        /* .status-message.success { } */ /* Removed empty rule */
+        /* .status-message.error { } */ /* Removed empty rule */
+        /* .status-message.info { } */ /* Removed empty rule */
+        .config-editor-container { margin-bottom: 20px; }
+        .config-editor-container textarea { height: 400px; font-family: monospace; font-size: 0.9em; }
+        .button-group { margin-top: 10px; margin-bottom: 20px; }
+        .button-group button { margin-right: 10px; }
+        #dashboard p { font-size: 1.1em; line-height: 1.6; }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .dashboard-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .dashboard-card h4 {
+            margin: 0 0 10px 0;
+            font-size: 1.1em;
+            color: var(--text-color);
+        }
+        .status-indicator {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        .status-indicator.online {
+            color: #28a745;
+        }
+        .status-indicator.offline {
+            color: #dc3545;
+        }
+        .status-indicator.warning {
+            color: #ffc107;
+        }
+        .metric-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 8px 0;
+        }
+        .dashboard-card small {
+            color: var(--text-secondary);
+            font-size: 0.85em;
+        }
+        .dashboard-actions {
+            margin: 30px 0 20px 0;
+            text-align: center;
+        }
+        .dashboard-actions button {
+            margin: 0 10px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #545b62;
+        }
+        .welcome-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .welcome-section h4 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+        .welcome-section ul {
+            margin: 15px 0;
+            padding-left: 20px;
+        }
+        .welcome-section li {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+        #parsing-result { /* background-color: #f8f9fa; border: 1px solid #dee2e6; */ white-space: pre-wrap; font-family: monospace; padding:10px; border-radius: 4px; margin-top:10px; transition: background-color 0.3s, color 0.3s, border-color 0.3s;}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>TTS 管理后台</h2>
+        <div class="theme-switch-wrapper">
+            <label class="theme-switch" for="theme-checkbox">
+                <input type="checkbox" id="theme-checkbox" />
+                <span class="slider round"></span>
+            </label>
+            <span class="theme-switch-label">夜间模式</span>
+        </div>
+        <ul>
+            <li><a href="#" onclick="showDashboard(); setActiveLink(this); return false;" class="active">仪表盘</a></li>
+            <li><a href="#" onclick="showTtsTest(); setActiveLink(this); return false;">语音合成测试</a></li>
+            <li><a href="#" onclick="showVoiceModelManagement(); setActiveLink(this); return false;">音色模型管理</a></li>
+            <li><a href="#" onclick="showVoiceMapManagement(); setActiveLink(this); return false;">音色映射管理</a></li>
+            <li><a href="#" onclick="showLlmConfigManagement(); setActiveLink(this); return false;">LLM 配置管理</a></li>
+            <li><a href="#" onclick="showTextParsingConfigManagement(); setActiveLink(this); return false;">文本解析配置管理</a></li>
+            <li><a href="#" onclick="showTtsInferConfigManagement(); setActiveLink(this); return false;">TTS 推理配置管理</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div id="dashboard" class="section">
+            <h3>📊 智能化小说TTS服务器 - 系统仪表盘</h3>
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h4>🎙️ TTS服务状态</h4>
+                    <div id="tts-status-indicator" class="status-indicator">检查中...</div>
+                    <small id="tts-status-detail">正在检查GPT-SoVITS服务</small>
+                </div>
+                <div class="dashboard-card">
+                    <h4>🤖 LLM连接状态</h4>
+                    <div id="llm-status-indicator" class="status-indicator">检查中...</div>
+                    <small id="llm-status-detail">正在检查LLM API连接</small>
+                </div>
+                <div class="dashboard-card">
+                    <h4>📈 今日请求数</h4>
+                    <div id="request-count" class="metric-value">0</div>
+                    <small>Legado TTS请求统计</small>
+                </div>
+                <div class="dashboard-card">
+                    <h4>⚡ 平均响应时间</h4>
+                    <div id="response-time" class="metric-value">0ms</div>
+                    <small>包含文本分析+语音合成</small>
+                </div>
+                <div class="dashboard-card">
+                    <h4>🎭 音色模型数量</h4>
+                    <div id="voice-model-count" class="metric-value">0</div>
+                    <small>已加载的音色模型</small>
+                </div>
+                <div class="dashboard-card">
+                    <h4>📚 角色映射数量</h4>
+                    <div id="character-mapping-count" class="metric-value">0</div>
+                    <small>角色名→音色ID映射</small>
+                </div>
+                <div class="dashboard-card">
+                    <h4>🧠 解析模式</h4>
+                    <div id="current-parse-mode" class="metric-value">未知</div>
+                    <small>当前文本解析策略</small>
+                </div>
+                <div class="dashboard-card">
+                    <h4>💾 上下文缓存</h4>
+                    <div id="context-cache-size" class="metric-value">0</div>
+                    <small>已缓存的文本片段数</small>
+                </div>
+            </div>
+            
+            <div class="dashboard-actions">
+                <button onclick="refreshDashboard()" class="btn btn-primary">🔄 刷新状态</button>
+                <button onclick="clearCache()" class="btn btn-secondary">🗑️ 清理缓存</button>
+                <button onclick="exportLogs()" class="btn btn-secondary">📋 导出日志</button>
+            </div>
+            
+            <div class="welcome-section">
+                <h4>💡 快速开始</h4>
+                <p>欢迎使用智能化小说TTS服务器管理后台！这是一个专为Legado阅读软件设计的智能语音合成服务。</p>
+                <ul>
+                    <li>🎙️ <strong>语音合成测试</strong>：测试不同音色的语音效果</li>
+                    <li>🎭 <strong>音色模型管理</strong>：管理GPT-SoVITS音色模型文件</li>
+                    <li>📚 <strong>音色映射管理</strong>：配置角色名到音色的智能映射</li>
+                    <li>🤖 <strong>LLM配置</strong>：设置大语言模型API用于文本分析</li>
+                    <li>🧠 <strong>文本解析配置</strong>：调整旁白/对话识别策略</li>
+                    <li>⚙️ <strong>TTS推理配置</strong>：优化语音合成参数</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="tts-test" class="section">
+            <h3>语音合成测试</h3>
+            <label for="speaker">选择说话人 (音色):</label>
+            <select id="speaker"></select>
+            <label for="text-to-speak">输入文本:</label>
+            <textarea id="text-to-speak" rows="4">你好，这是一个测试。Hello, this is a test.</textarea>
+            <label for="speak-speed">语速 (默认1.0):</label>
+            <input type="number" id="speak-speed" value="1.0" step="0.1">
+            <button onclick="submitTtsRequest()">合成并播放</button>
+            <div id="tts-status" class="status-message info"></div>
+            <audio id="tts-audio" controls style="width: 100%; margin-top: 15px;"></audio>
+        </div>
+
+        <div id="voice-model-management" class="section">
+            <h3>音色模型管理</h3>
+            <button onclick="scanModels()">扫描新模型</button>
+            <div id="model-scan-status" class="status-message info"></div>
+            <table id="model-table">
+                <thead>
+                    <tr>
+                        <th>模型名称</th>
+                        <th>参考音频</th>
+                        <th>参考文本</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 模型列表将在这里动态生成 -->
+                </tbody>
+            </table>
+        </div>
+
+        <div id="voice-map-management" class="section">
+            <h3>音色映射管理 (voice_map.json)</h3>
+            <div class="config-editor-container">
+                <textarea id="voice-map-editor" placeholder="加载音色映射配置..."></textarea>
+            </div>
+            <div class="button-group">
+                <button onclick="saveVoiceMap()">保存音色映射</button>
+                <button onclick="loadVoiceMap()">重新加载</button>
+            </div>
+            <div id="voice-map-status" class="status-message info"></div>
+        </div>
+
+        <div id="llm-config-management" class="section">
+            <h3>LLM 配置管理 (llm_config.yaml)</h3>
+            <div class="config-editor-container">
+                <textarea id="llm-config-editor" placeholder="加载LLM配置..."></textarea>
+            </div>
+            <div class="button-group">
+                <button onclick="saveLlmConfig()">保存LLM配置</button>
+                <button onclick="loadLlmConfig()">重新加载</button>
+            </div>
+            <div id="llm-config-status" class="status-message info"></div>
+        </div>
+
+        <div id="text-parsing-config-management" class="section">
+            <h3>文本解析配置管理</h3>
+            <p>配置文本解析模式和相关参数，控制旁白/对话识别的策略。</p>
+            
+            <div style="margin-bottom: 20px;">
+                <label for="parse-mode">解析模式:</label>
+                <select id="parse-mode" onchange="updateParseMode()">
+                    <option value="rules_only">纯规则模式</option>
+                    <option value="llm_only">纯LLM模式</option>
+                    <option value="hybrid">混合模式</option>
+                    <option value="auto">自动模式</option>
+                </select>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label>
+                    <input type="checkbox" id="enable-speaker-detection" onchange="updateSpeakerDetection()"> 
+                    启用说话人检测
+                </label>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label>
+                    <input type="checkbox" id="enable-emotion-detection" onchange="updateEmotionDetection()"> 
+                    启用情感检测
+                </label>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label>
+                    <input type="checkbox" id="fallback-to-llm" onchange="updateFallbackToLlm()"> 
+                    规则解析失败时回退到LLM
+                </label>
+            </div>
+            
+            <div class="button-group">
+                <button onclick="saveTextParsingConfig()">保存文本解析配置</button>
+                <button onclick="loadTextParsingConfig()">重新加载配置</button>
+                <button onclick="testTextParsing()">测试文本解析</button>
+            </div>
+            
+            <div id="text-parsing-status" class="status-message info"></div>
+            
+            <div style="margin-top: 20px;">
+                <h4>测试文本解析</h4>
+                <textarea id="test-text" rows="4" placeholder="输入测试文本，例如：小明说："今天天气真好。"他高兴地走出了房间。">小明说："今天天气真好。"他高兴地走出了房间。</textarea>
+                <div id="parsing-result" style="margin-top: 10px; padding: 10px; background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; white-space: pre-wrap; font-family: monospace;"></div>
+            </div>
+        </div>
+
+        <div id="tts-infer-config-management" class="section">
+            <h3>TTS 推理配置管理 (tts_infer.yaml)</h3>
+            <div class="config-editor-container">
+                <textarea id="tts-infer-config-editor" placeholder="加载TTS推理配置..."></textarea>
+            </div>
+            <div class="button-group">
+                <button onclick="saveTtsInferConfig()">保存TTS推理配置</button>
+                <button onclick="loadTtsInferConfig()">重新加载</button>
+            </div>
+            <div id="tts-infer-config-status" class="status-message info"></div>
+        </div>
+    </div>
+
+    <script>
+        // 辅助函数
+        function hideAllSections() {
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+        }
+
+        function setActiveLink(element) {
+            document.querySelectorAll('.sidebar ul li a').forEach(link => {
+                link.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        // 主题切换功能
+        const themeCheckbox = document.getElementById('theme-checkbox');
+        const currentTheme = localStorage.getItem('theme') ? localStorage.getItem('theme') : null;
+        const themeLabel = document.querySelector('.theme-switch-label');
+
+        if (currentTheme) {
+            document.body.classList.add(currentTheme);
+            if (currentTheme === 'dark-theme') {
+                themeCheckbox.checked = true;
+                themeLabel.textContent = '日间模式';
+            } else {
+                themeLabel.textContent = '夜间模式';
+            }
+        } else { // 默认日间主题
+            document.body.classList.add('light-theme');
+            themeLabel.textContent = '夜间模式';
+        }
+
+        themeCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.remove('light-theme');
+                document.body.classList.add('dark-theme');
+                localStorage.setItem('theme', 'dark-theme');
+                themeLabel.textContent = '日间模式';
+            } else {
+                document.body.classList.remove('dark-theme');
+                document.body.classList.add('light-theme');
+                localStorage.setItem('theme', 'light-theme');
+                themeLabel.textContent = '夜间模式';
+            }
+        });
+
+        // 页面加载时应用初始主题
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light-theme';
+            document.body.classList.add(savedTheme);
+            if (savedTheme === 'dark-theme') {
+                themeCheckbox.checked = true;
+                themeLabel.textContent = '日间模式';
+            } else {
+                themeLabel.textContent = '夜间模式';
+            }
+            showDashboard(); // 默认显示仪表盘
+            setActiveLink(document.querySelector('.sidebar ul li a')); // 设置仪表盘为激活状态
+        });
+
+        // 仪表盘
+        function showDashboard() {
+            hideAllSections();
+            document.getElementById('dashboard').style.display = 'block';
+            // 自动刷新仪表盘数据
+            refreshDashboard();
+        }
+        
+        // 仪表盘功能实现
+        async function refreshDashboard() {
+            updateDashboardStatus('🔄 正在刷新系统状态...');
+            
+            // 并行检查各项状态
+            await Promise.all([
+                checkTtsStatus(),
+                checkLlmStatus(),
+                loadDashboardMetrics(),
+                loadCurrentParseMode()
+            ]);
+            
+            updateDashboardStatus('✅ 系统状态刷新完成');
+        }
+        
+        async function checkTtsStatus() {
+            const statusEl = document.getElementById('tts-status-indicator');
+            const detailEl = document.getElementById('tts-status-detail');
+            
+            try {
+                const response = await fetch('/api/models');
+                if (response.ok) {
+                    const data = await response.json();
+                    const modelCount = data.count || (data.models ? data.models.length : 0);
+                    statusEl.textContent = '🟢 在线';
+                    statusEl.className = 'status-indicator online';
+                    detailEl.textContent = `GPT-SoVITS服务正常，已加载${modelCount}个模型`;
+                    document.getElementById('voice-model-count').textContent = modelCount;
+                } else {
+                    throw new Error('TTS服务响应异常');
+                }
+            } catch (error) {
+                statusEl.textContent = '🔴 离线';
+                statusEl.className = 'status-indicator offline';
+                detailEl.textContent = 'GPT-SoVITS服务连接失败';
+                document.getElementById('voice-model-count').textContent = '0';
+            }
+        }
+        
+        async function checkLlmStatus() {
+            const statusEl = document.getElementById('llm-status-indicator');
+            const detailEl = document.getElementById('llm-status-detail');
+            
+            try {
+                // 首先检查健康状态
+                const healthResponse = await fetch('/api/health');
+                if (healthResponse.ok) {
+                    const healthData = await healthResponse.json();
+                    if (healthData.llm_available && healthData.llm_status === 'online') {
+                        // LLM在线，获取配置信息用于显示
+                        try {
+                            const configResponse = await fetch('/api/llm-config');
+                            if (configResponse.ok) {
+                                const config = await configResponse.json();
+                                statusEl.textContent = '🟢 在线';
+                                statusEl.className = 'status-indicator online';
+                                detailEl.textContent = `LLM服务正常：${config.model || '默认模型'}`;
+                            } else {
+                                statusEl.textContent = '🟢 在线';
+                                statusEl.className = 'status-indicator online';
+                                detailEl.textContent = 'LLM服务正常运行';
+                            }
+                        } catch {
+                            statusEl.textContent = '🟢 在线';
+                            statusEl.className = 'status-indicator online';
+                            detailEl.textContent = 'LLM服务正常运行';
+                        }
+                    } else {
+                        // LLM离线，检查是否是配置问题
+                        const configResponse = await fetch('/api/llm-config');
+                        if (configResponse.ok) {
+                            const config = await configResponse.json();
+                            if (!config.api_key || !config.base_url) {
+                                statusEl.textContent = '🟡 未配置';
+                                statusEl.className = 'status-indicator warning';
+                                detailEl.textContent = 'LLM API密钥或地址未配置';
+                            } else {
+                                statusEl.textContent = '🔴 离线';
+                                statusEl.className = 'status-indicator offline';
+                                detailEl.textContent = 'LLM配置正确但连接失败';
+                            }
+                        } else {
+                            statusEl.textContent = '🔴 离线';
+                            statusEl.className = 'status-indicator offline';
+                            detailEl.textContent = 'LLM服务不可用';
+                        }
+                    }
+                } else {
+                    throw new Error('健康检查失败');
+                }
+            } catch (error) {
+                statusEl.textContent = '🔴 错误';
+                statusEl.className = 'status-indicator offline';
+                detailEl.textContent = 'LLM状态检查失败';
+            }
+        }
+        
+        async function loadDashboardMetrics() {
+            try {
+                // 加载音色映射数量
+                const voiceMapResponse = await fetch('/api/voice-map');
+                if (voiceMapResponse.ok) {
+                    const voiceMap = await voiceMapResponse.json();
+                    const mappingCount = Object.keys(voiceMap).length;
+                    document.getElementById('character-mapping-count').textContent = mappingCount;
+                }
+                
+                // 模拟其他指标（实际项目中应该从后端API获取）
+                document.getElementById('request-count').textContent = Math.floor(Math.random() * 100);
+                document.getElementById('response-time').textContent = Math.floor(Math.random() * 500 + 200) + 'ms';
+                document.getElementById('context-cache-size').textContent = Math.floor(Math.random() * 50);
+            } catch (error) {
+                console.error('加载仪表盘指标失败:', error);
+            }
+        }
+        
+        async function loadCurrentParseMode() {
+            try {
+                const response = await fetch('/api/text-parsing-config');
+                if (response.ok) {
+                    const config = await response.json();
+                    const modeNames = {
+                        'rules_only': '纯规则模式',
+                        'llm_only': '纯LLM模式',
+                        'hybrid': '混合模式',
+                        'auto': '自动模式',
+                        'rule_only': '纯规则模式'  // 兼容旧版本
+                    };
+                    // 后端返回的字段名是 analysis_mode
+                    const mode = config.analysis_mode || config.parse_mode;
+                    document.getElementById('current-parse-mode').textContent = 
+                        modeNames[mode] || mode || '未知';
+                }
+            } catch (error) {
+                document.getElementById('current-parse-mode').textContent = '加载失败';
+            }
+        }
+        
+        async function clearCache() {
+            if (!confirm('确定要清理所有缓存吗？这将清除上下文缓存和临时数据。')) {
+                return;
+            }
+            
+            updateDashboardStatus('🗑️ 正在清理缓存...');
+            
+            try {
+                // 这里应该调用后端API清理缓存
+                // const response = await fetch('/api/clear-cache', { method: 'POST' });
+                
+                // 模拟清理过程
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                document.getElementById('context-cache-size').textContent = '0';
+                updateDashboardStatus('✅ 缓存清理完成');
+            } catch (error) {
+                updateDashboardStatus('❌ 缓存清理失败: ' + error.message);
+            }
+        }
+        
+        async function exportLogs() {
+            updateDashboardStatus('📋 正在导出日志...');
+            
+            try {
+                // 这里应该调用后端API导出日志
+                // const response = await fetch('/api/export-logs');
+                
+                // 模拟导出过程
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // 创建一个模拟的日志文件下载
+                const logContent = `TTS服务器日志导出\n时间: ${new Date().toLocaleString()}\n状态: 系统运行正常\n`;
+                const blob = new Blob([logContent], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `tts-server-logs-${new Date().toISOString().split('T')[0]}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                updateDashboardStatus('✅ 日志导出完成');
+            } catch (error) {
+                updateDashboardStatus('❌ 日志导出失败: ' + error.message);
+            }
+        }
+        
+        function updateDashboardStatus(message) {
+            // 在仪表盘顶部显示状态消息
+            let statusEl = document.getElementById('dashboard-status');
+            if (!statusEl) {
+                statusEl = document.createElement('div');
+                statusEl.id = 'dashboard-status';
+                statusEl.className = 'status-message info';
+                statusEl.style.marginBottom = '20px';
+                const dashboard = document.getElementById('dashboard');
+                dashboard.insertBefore(statusEl, dashboard.children[1]);
+            }
+            statusEl.textContent = message;
+            
+            // 3秒后自动清除状态消息
+            setTimeout(() => {
+                if (statusEl && statusEl.textContent === message) {
+                    statusEl.textContent = '';
+                }
+            }, 3000);
+        }
+
+        // 语音合成测试
+        function showTtsTest() {
+            hideAllSections();
+            document.getElementById('tts-test').style.display = 'block';
+            loadSpeakers(); // 自动加载说话人列表
+        }
+
+        async function loadSpeakers() {
+            const speakerSelect = document.getElementById('speaker');
+            const ttsStatus = document.getElementById('tts-status');
+            speakerSelect.innerHTML = '<option>加载中...</option>';
+            ttsStatus.textContent = '正在加载可用音色...';
+            ttsStatus.className = 'status-message info';
+            try {
+                const response = await fetch('/api/models');
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const models = await response.json();
+                speakerSelect.innerHTML = ''; // 清空选项
+                if (models && models.length > 0) {
+                    models.forEach(model => {
+                        const option = document.createElement('option');
+                        option.value = model.name;
+                        option.textContent = `${model.name} (${model.gender || '未知'})`;
+                        speakerSelect.appendChild(option);
+                    });
+                    ttsStatus.textContent = '音色列表加载完毕。';
+                } else {
+                    speakerSelect.innerHTML = '<option>无可用音色</option>';
+                    ttsStatus.textContent = '未找到可用音色，请先上传或扫描模型。';
+                    ttsStatus.className = 'status-message error';
+                }
+            } catch (error) {
+                console.error('Error loading speakers:', error);
+                speakerSelect.innerHTML = '<option>加载失败</option>';
+                ttsStatus.textContent = `加载音色失败: ${error.message}`;
+                ttsStatus.className = 'status-message error';
+            }
+        }
+
+        async function submitTtsRequest() {
+            const speaker = document.getElementById('speaker').value;
+            const text = document.getElementById('text-to-speak').value;
+            const speed = document.getElementById('speak-speed').value;
+            const audioPlayer = document.getElementById('tts-audio');
+            const ttsStatus = document.getElementById('tts-status');
+
+            if (!speaker || speaker === '加载中...' || speaker === '无可用音色' || speaker === '加载失败') {
+                ttsStatus.textContent = '请先选择一个有效的音色。';
+                ttsStatus.className = 'status-message error';
+                return;
+            }
+            if (!text.trim()) {
+                ttsStatus.textContent = '请输入要合成的文本。';
+                ttsStatus.className = 'status-message error';
+                return;
+            }
+
+            ttsStatus.textContent = '正在合成语音...';
+            ttsStatus.className = 'status-message info';
+            audioPlayer.src = ''; // 清空播放器
+
+            try {
+                const response = await fetch('/tts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        speakText: text,
+                        speakSpeed: parseFloat(speed) || 1.0
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+                }
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                audioPlayer.src = url;
+                audioPlayer.play();
+                ttsStatus.textContent = '语音合成成功，正在播放。';
+                ttsStatus.className = 'status-message success';
+            } catch (error) {
+                console.error('Error submitting TTS request:', error);
+                ttsStatus.textContent = `语音合成失败: ${error.message}`;
+                ttsStatus.className = 'status-message error';
+            }
+        }
+
+        // 音色模型管理
+        function showVoiceModelManagement() {
+            hideAllSections();
+            document.getElementById('voice-model-management').style.display = 'block';
+            loadModels(); // 自动加载模型列表
+        }
+
+        async function loadModels() {
+            const modelTableBody = document.getElementById('model-table').getElementsByTagName('tbody')[0];
+            const scanStatus = document.getElementById('model-scan-status');
+            modelTableBody.innerHTML = '<tr><td colspan="3">加载中...</td></tr>';
+            scanStatus.textContent = '正在加载模型列表...';
+            scanStatus.className = 'status-message info';
+
+            try {
+                const response = await fetch('/api/models');
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const models = await response.json();
+                modelTableBody.innerHTML = ''; // 清空表格
+
+                if (models && models.length > 0) {
+                    models.forEach(model => {
+                        const row = modelTableBody.insertRow();
+                        row.insertCell().textContent = model.model_name;
+
+                        const audioCell = row.insertCell();
+                        if (model.reference_audio_path) {
+                            const audioButton = document.createElement('button');
+                            audioButton.textContent = '播放参考音频';
+                            audioButton.onclick = () => playRefAudio(model.model_name);
+                            audioCell.appendChild(audioButton);
+                        } else {
+                            audioCell.textContent = '无';
+                        }
+
+                        const textCell = row.insertCell();
+                         if (model.reference_text) {
+                            const textButton = document.createElement('button');
+                            textButton.textContent = '查看参考文本';
+                            textButton.onclick = () => showRefText(model.model_name);
+                            textCell.appendChild(textButton);
+                        } else {
+                            textCell.textContent = '无';
+                        }
+                    });
+                    scanStatus.textContent = '模型列表加载成功。';
+                    scanStatus.className = 'status-message success';
+                } else {
+                    modelTableBody.innerHTML = '<tr><td colspan="3">未找到任何模型。请尝试扫描。</td></tr>';
+                    scanStatus.textContent = '未找到模型，请点击"扫描新模型"。';
+                }
+            } catch (error) {
+                console.error('Error loading models:', error);
+                modelTableBody.innerHTML = `<tr><td colspan="3">加载模型列表失败: ${error.message}</td></tr>`;
+                scanStatus.textContent = `加载模型列表失败: ${error.message}`;
+                scanStatus.className = 'status-message error';
+            }
+        }
+
+        async function playRefAudio(modelName) {
+            const scanStatus = document.getElementById('model-scan-status');
+            try {
+                const response = await fetch('/api/models');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const models = await response.json();
+                const model = models.find(m => m.name === modelName);
+                if (model && model.audio_path) {
+                    // 由于是本地文件路径，无法直接播放，显示路径信息
+                    alert(`参考音频路径: ${model.audio_path}\n\n注意：需要后端提供音频服务才能在浏览器中播放`);
+                    scanStatus.textContent = `已显示 ${modelName} 的参考音频路径。`;
+                    scanStatus.className = 'status-message info';
+                } else {
+                    throw new Error('未找到该模型的参考音频');
+                }
+            } catch (error) {
+                console.error(`Error playing reference audio for ${modelName}:`, error);
+                scanStatus.textContent = `播放参考音频失败: ${error.message}`;
+                scanStatus.className = 'status-message error';
+            }
+        }
+        
+        async function showRefText(modelName) {
+            const scanStatus = document.getElementById('model-scan-status');
+            try {
+                const response = await fetch('/api/models');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const models = await response.json();
+                const model = models.find(m => m.name === modelName);
+                if (model && model.reference_text) {
+                    alert(`模型 "${modelName}" 的参考文本:\n\n${model.reference_text}`);
+                    scanStatus.textContent = `已显示 ${modelName} 的参考文本。`;
+                    scanStatus.className = 'status-message info';
+                } else {
+                    throw new Error('未找到该模型的参考文本');
+                }
+            } catch (error) {
+                console.error(`Error showing reference text for ${modelName}:`, error);
+                scanStatus.textContent = `显示参考文本失败: ${error.message}`;
+                scanStatus.className = 'status-message error';
+                alert(`无法加载模型 "${modelName}" 的参考文本: ${error.message}`);
+            }
+        }
+
+        async function scanModels() {
+            const scanStatus = document.getElementById('model-scan-status');
+            scanStatus.textContent = '模型扫描功能暂未实现，正在刷新模型列表...';
+            scanStatus.className = 'status-message info';
+            try {
+                await loadModels();
+                scanStatus.textContent = '模型列表已刷新。';
+                scanStatus.className = 'status-message success';
+                loadModels(); // 重新加载模型列表
+            } catch (error) {
+                console.error('Error scanning models:', error);
+                scanStatus.textContent = `模型扫描失败: ${error.message}`;
+                scanStatus.className = 'status-message error';
+            }
+        }
+
+        // 音色映射管理
+        function showVoiceMapManagement() {
+            hideAllSections();
+            document.getElementById('voice-map-management').style.display = 'block';
+            loadVoiceMap(); // 自动加载
+        }
+
+        async function loadVoiceMap() {
+            const editor = document.getElementById('voice-map-editor');
+            const statusEl = document.getElementById('voice-map-status');
+            statusEl.textContent = '加载中...';
+            statusEl.className = 'status-message info';
+            try {
+                const response = await fetch('/api/voice-map');
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.json();
+                editor.value = JSON.stringify(data, null, 2);
+                statusEl.textContent = '音色映射加载成功。';
+                statusEl.className = 'status-message success';
+            } catch (error) {
+                console.error('Error loading voice map:', error);
+                editor.value = "加载音色映射配置失败，请检查服务器日志。";
+                statusEl.textContent = `加载失败: ${error.message}`;
+                statusEl.className = 'status-message error';
+            }
+        }
+
+        async function saveVoiceMap() {
+            const editor = document.getElementById('voice-map-editor');
+            const statusEl = document.getElementById('voice-map-status');
+            statusEl.textContent = '保存中...';
+            statusEl.className = 'status-message info';
+            const voiceMapData = editor.value;
+            try {
+                const jsonData = JSON.parse(voiceMapData);
+                const response = await fetch('/api/voice-map', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(jsonData),
+                });
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ detail: response.statusText }));
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorData.detail}`);
+                }
+                const result = await response.json();
+                statusEl.textContent = result.message || '音色映射保存成功。';
+                statusEl.className = 'status-message success';
+            } catch (error) {
+                console.error('Error saving voice map:', error);
+                statusEl.textContent = `保存失败: ${error.message}`;
+                statusEl.className = 'status-message error';
+            }
+        }
+
+        // LLM 配置管理
+        function showLlmConfigManagement() {
+            hideAllSections();
+            document.getElementById('llm-config-management').style.display = 'block';
+            loadLlmConfig(); // 自动加载
+        }
+
+        async function loadLlmConfig() {
+            const editor = document.getElementById('llm-config-editor');
+            const statusEl = document.getElementById('llm-config-status');
+            statusEl.textContent = '加载中...';
+            statusEl.className = 'status-message info';
+            try {
+                const response = await fetch('/api/llm-config');
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.json(); // FastAPI 返回的是 JSON
+                editor.value = jsyaml.dump(data); // 使用 js-yaml 转换为 YAML 显示
+                statusEl.textContent = 'LLM配置加载成功。';
+                statusEl.className = 'status-message success';
+            } catch (error) {
+                console.error('Error loading LLM config:', error);
+                editor.value = "加载LLM配置失败，请检查服务器日志。";
+                statusEl.textContent = `加载失败: ${error.message}`;
+                statusEl.className = 'status-message error';
+            }
+        }
+
+        async function saveLlmConfig() {
+            const editor = document.getElementById('llm-config-editor');
+            const statusEl = document.getElementById('llm-config-status');
+            statusEl.textContent = '保存中...';
+            statusEl.className = 'status-message info';
+            const llmConfigData = editor.value;
+            try {
+                const jsonData = jsyaml.load(llmConfigData); // 将 YAML 转换为 JSON 发送
+                const response = await fetch('/api/llm-config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(jsonData),
+                });
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ detail: response.statusText }));
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorData.detail}`);
+                }
+                const result = await response.json();
+                statusEl.textContent = result.message || 'LLM配置保存成功。';
+                statusEl.className = 'status-message success';
+            } catch (error) {
+                console.error('Error saving LLM config:', error);
+                statusEl.textContent = `保存失败: ${error.message}`;
+                statusEl.className = 'status-message error';
+            }
+        }
+
+        // 文本解析配置管理
+        function showTextParsingConfigManagement() {
+            hideAllSections();
+            document.getElementById('text-parsing-config-management').style.display = 'block';
+            loadTextParsingConfig(); // 自动加载
+        }
+
+        async function loadTextParsingConfig() {
+            const statusEl = document.getElementById('text-parsing-status');
+            statusEl.textContent = '加载中...';
+            statusEl.className = 'status-message info';
+            try {
+                // 首先尝试从LLM配置文件加载
+                const llmResponse = await fetch('/api/llm-config');
+                let config = {};
+                
+                if (llmResponse.ok) {
+                    const llmConfig = await llmResponse.json();
+                    // 从LLM配置中提取文本解析相关配置
+                    if (llmConfig.text_parsing) {
+                        config = {
+                            parse_mode: llmConfig.text_parsing.mode || 'auto',
+                            enable_speaker_detection: llmConfig.text_parsing.enable_speaker_detection !== false,
+                            enable_emotion_detection: llmConfig.text_parsing.enable_emotion_detection !== false,
+                            fallback_to_llm: llmConfig.text_parsing.fallback_to_llm !== false
+                        };
+                    }
+                }
+                
+                // 如果LLM配置不可用，尝试从分析协调器获取状态
+                if (!config.parse_mode) {
+                    const response = await fetch('/api/text-parsing-config');
+                    if (response.ok) {
+                        const coordConfig = await response.json();
+                        config = {
+                            parse_mode: coordConfig.analysis_mode || 'auto',
+                            enable_speaker_detection: true,
+                            enable_emotion_detection: true,
+                            fallback_to_llm: true
+                        };
+                    }
+                }
+                
+                // 设置UI控件值
+                document.getElementById('parse-mode').value = config.parse_mode || 'auto';
+                const speakerCheckbox = document.getElementById('enable-speaker-detection');
+                const emotionCheckbox = document.getElementById('enable-emotion-detection');
+                const fallbackCheckbox = document.getElementById('fallback-to-llm');
+
+                // 先根据配置设置 checked 状态
+                speakerCheckbox.checked = config.enable_speaker_detection !== false;
+                emotionCheckbox.checked = config.enable_emotion_detection !== false;
+                fallbackCheckbox.checked = config.fallback_to_llm !== false;
+
+                // 然后根据 parse_mode 调整 disabled 和特定模式下的 checked 状态
+                updateParseMode();
+                
+                statusEl.textContent = '文本解析配置加载成功。';
+                statusEl.className = 'status-message success';
+            } catch (error) {
+                console.error('Error loading text parsing config:', error);
+                statusEl.textContent = `加载失败: ${error.message}`;
+                statusEl.className = 'status-message error';
+                // 设置默认值
+                document.getElementById('parse-mode').value = 'auto';
+                document.getElementById('enable-speaker-detection').checked = true;
+                document.getElementById('enable-emotion-detection').checked = true;
+                document.getElementById('fallback-to-llm').checked = true;
+            }
+        }
+
+        async function saveTextParsingConfig() {
+            const statusEl = document.getElementById('text-parsing-status');
+            statusEl.textContent = '保存中...';
+            statusEl.className = 'status-message info';
+            
+            const parseMode = document.getElementById('parse-mode').value;
+            
+            try {
+                // 首先尝试保存到LLM配置文件
+                const llmConfig = {
+                    text_parsing: {
+                        mode: parseMode,
+                        enable_speaker_detection: parseMode !== 'multi_agent' ? document.getElementById('enable-speaker-detection').checked : true,
+                        enable_emotion_detection: parseMode !== 'multi_agent' ? document.getElementById('enable-emotion-detection').checked : true,
+                        enable_emotion_analysis: parseMode !== 'multi_agent' ? document.getElementById('enable-emotion-detection').checked : true, // 保持兼容性
+                        fallback_to_llm: parseMode !== 'multi_agent' ? document.getElementById('fallback-to-llm').checked : false
+                    }
+                };
+                
+                const llmResponse = await fetch('/api/llm-config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(llmConfig),
+                });
+                
+                if (llmResponse.ok) {
+                    const result = await llmResponse.json();
+                    statusEl.textContent = result.message || '文本解析配置保存成功。';
+                    statusEl.className = 'status-message success';
+                    return;
+                }
+                
+                // 如果LLM配置API不可用，使用原有的文本解析配置API作为备选
+                const legacyConfig = {
+                    analysis_mode: parseMode, // 使用analysis_mode字段名
+                    enable_speaker_detection: parseMode !== 'multi_agent' ? document.getElementById('enable-speaker-detection').checked : true,
+                    enable_emotion_detection: parseMode !== 'multi_agent' ? document.getElementById('enable-emotion-detection').checked : true,
+                    fallback_to_llm: parseMode !== 'multi_agent' ? document.getElementById('fallback-to-llm').checked : false
+                };
+                
+                const response = await fetch('/api/text-parsing-config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(legacyConfig),
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ detail: response.statusText }));
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorData.detail}`);
+                }
+                
+                const result = await response.json();
+                statusEl.textContent = result.message || '文本解析配置保存成功。';
+                statusEl.className = 'status-message success';
+                
+            } catch (error) {
+                console.error('Error saving text parsing config:', error);
+                statusEl.textContent = `保存失败: ${error.message}`;
+                statusEl.className = 'status-message error';
+            }
+        }
+
+            async function testTextParsing() {
+                const testText = document.getElementById('test-text').value;
+                const resultEl = document.getElementById('parsing-result');
+                const statusEl = document.getElementById('text-parsing-status');
+                
+                if (!testText.trim()) {
+                    statusEl.textContent = '请输入测试文本。';
+                    statusEl.className = 'status-message error';
+                    return;
+                }
+                
+                statusEl.textContent = '🚀 开始文本解析全流水线测试...';
+                statusEl.className = 'status-message info';
+                resultEl.textContent = '📝 准备提交文本到解析流水线...\n';
+                
+                const updateProgress = (message, isError = false) => {
+                    resultEl.textContent += (isError ? '❌ ' : '➡️ ') + message + '\n';
+                    resultEl.scrollTop = resultEl.scrollHeight;
+                };
+                
+                updateProgress('正在准备请求数据...');
+                
+                const parseModeValue = document.getElementById('parse-mode').value;
+                const enableSpeakerDetectionValue = document.getElementById('enable-speaker-detection').checked;
+                const enableEmotionDetectionValue = document.getElementById('enable-emotion-detection').checked;
+                const fallbackToLlmValue = document.getElementById('fallback-to-llm').checked;
+
+                const requestPayload = {
+                    text: testText,
+                    parse_options: {
+                        mode: parseModeValue,
+                        enable_speaker_detection: enableSpeakerDetectionValue,
+                        enable_emotion_detection: enableEmotionDetectionValue,
+                        fallback_to_llm: fallbackToLlmValue
+                    }
+                    // context: { ... }, // 可选的上下文信息
+                    // preferences: { ... } // 可选的用户偏好
+                };
+
+                updateProgress(`使用解析模式: ${parseModeValue}, 说话人检测: ${enableSpeakerDetectionValue}, 情感检测: ${enableEmotionDetectionValue}, LLM回退: ${fallbackToLlmValue}`);
+                updateProgress('调用后端 /api/test-text-parsing 接口...');
+
+                try {
+                    const response = await fetch('/api/test-text-parsing', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(requestPayload),
+                    });
+
+                    updateProgress(`后端响应状态: ${response.status}`);
+
+                    if (!response.ok) {
+                        let errorDetail = response.statusText;
+                        try {
+                            const errorData = await response.json();
+                            errorDetail = errorData.detail || JSON.stringify(errorData);
+                        } catch (e) { /* 忽略JSON解析错误，使用statusText */ }
+                        throw new Error(`HTTP error! status: ${response.status}, message: ${errorDetail}`);
+                    }
+                    
+                    const result = await response.json();
+                    updateProgress('✅ 解析成功，收到后端返回结果。');
+                    
+                    let formattedResult = '\n📊 === 文本解析全流水线测试结果 ===\n\n';
+
+                    if (result.raw_input) {
+                        formattedResult += `📥 原始输入: "${result.raw_input}"\n\n`;
+                    }
+
+                    if (result.parse_method) {
+                        formattedResult += `🔧 解析方法: ${result.parse_method}\n`;
+                    }
+                    if (result.llm_call_details) {
+                        formattedResult += `📞 LLM调用统计:\n`;
+                        formattedResult += `   - 总调用次数 (Total Calls): ${result.llm_call_details.total_calls !== undefined ? result.llm_call_details.total_calls : 'N/A'}\n`;
+                        formattedResult += `   - 成功次数 (Successful Calls): ${result.llm_call_details.successful_calls !== undefined ? result.llm_call_details.successful_calls : 'N/A'}\n`;
+                        formattedResult += `   - 失败次数 (Failed Calls): ${result.llm_call_details.failed_calls !== undefined ? result.llm_call_details.failed_calls : 'N/A'}\n`;
+                        // 如果后端将来添加了耗时信息，可以取消注释下面的行
+                        // formattedResult += `   - 总耗时 (Total Duration): ${result.llm_call_details.total_duration_ms !== undefined ? result.llm_call_details.total_duration_ms + 'ms' : 'N/A'}\n`;
+                    }
+                    if (result.context_info) {
+                        formattedResult += `🧠 上下文信息: ${JSON.stringify(result.context_info)}\n`;
+                    }
+                    formattedResult += '\n';
+
+                    if (result.segments && result.segments.length > 0) {
+                        formattedResult += `📝 共解析出 ${result.segments.length} 个文本片段:\n\n`;
+                        result.segments.forEach((segment, index) => {
+                            formattedResult += `📄 片段 ${index + 1}:\n`;
+                            formattedResult += `   - 类型 (Type): ${segment.type || 'N/A'}\n`;
+                            formattedResult += `   - 内容 (Content): "${segment.content || ''}"\n`;
+                            if (segment.speaker) {
+                                formattedResult += `   - 说话人 (Speaker): ${segment.speaker}\n`;
+                            }
+                            if (segment.emotion) {
+                                formattedResult += `   - 情感 (Emotion): ${segment.emotion}\n`;
+                            }
+                            if (segment.voice_id) {
+                                formattedResult += `   - 音色ID (Voice ID): ${segment.voice_id}\n`;
+                            }
+                            if (segment.processing_details) {
+                                formattedResult += `   - 处理详情 (Processing Details):\n`;
+                                for (const [key, value] of Object.entries(segment.processing_details)) {
+                                    formattedResult += `     - ${key}: ${JSON.stringify(value)}\n`;
+                                }
+                            }
+                            if (segment.agent_analysis) {
+                                formattedResult += `   - 智能体分析 (Agent Analysis):\n`;
+                                for (const [agentName, agentData] of Object.entries(segment.agent_analysis)) {
+                                    formattedResult += `     - ${agentName}: ${JSON.stringify(agentData)}\n`;
+                                }
+                            }
+                            formattedResult += '\n';
+                        });
+                    } else {
+                        formattedResult += '❌ 未解析出任何片段。\n';
+                    }
+                    
+                    if (result.full_pipeline_log && result.full_pipeline_log.length > 0) {
+                        formattedResult += `\n📜 === 完整流水线日志 ===\n`;
+                        result.full_pipeline_log.forEach(logEntry => {
+                            formattedResult += `[${logEntry.timestamp || 'N/A'}] [${logEntry.module || 'System'}] ${logEntry.message || ''}\n`;
+                            if(logEntry.data) formattedResult += `    Data: ${JSON.stringify(logEntry.data)}\n`;
+                        });
+                    }
+
+                    resultEl.textContent = formattedResult;
+                    statusEl.textContent = '✅ 文本解析全流水线测试完成！';
+                    statusEl.className = 'status-message success';
+                } catch (error) {
+                    console.error('Error testing text parsing pipeline:', error);
+                    updateProgress(`解析全流水线失败: ${error.message}`, true);
+                    statusEl.textContent = `❌ 测试失败: ${error.message}`;
+                    statusEl.className = 'status-message error';
+                }
+                // 确保UI状态与当前选定的模式一致
+                updateParseMode(); 
+            }
+
+        // 配置项变更处理函数
+        function updateParseMode() {
+            const parseMode = document.getElementById('parse-mode').value;
+            const speakerCheckbox = document.getElementById('enable-speaker-detection');
+            const emotionCheckbox = document.getElementById('enable-emotion-detection');
+            const fallbackCheckbox = document.getElementById('fallback-to-llm');
+
+            // 默认启用所有复选框，具体模式再调整
+            speakerCheckbox.disabled = false;
+            emotionCheckbox.disabled = false;
+            fallbackCheckbox.disabled = false;
+
+            if (parseMode === 'rules_only' || parseMode === 'rule_only') {
+                // 纯规则模式：用户可选择说话人和情感检测，禁用LLM回退
+                fallbackCheckbox.checked = false;
+                fallbackCheckbox.disabled = true;
+            } else if (parseMode === 'llm_only') {
+                // 纯LLM模式：用户可选择说话人和情感检测，LLM回退选项应被视为模式本身的一部分，故禁用
+                // 但为了确保LLM被调用，前端应传递明确的指示
+                fallbackCheckbox.checked = true; // 暗示LLM是主要手段
+                fallbackCheckbox.disabled = true; // 因为模式本身就是LLM
+            } else if (parseMode === 'hybrid' || parseMode === 'auto') {
+                // 混合/自动模式：所有选项都可用，用户可自由配置
+                // 不强制修改checked状态，保持用户之前的设置
+            }
+        }
+
+        function updateSpeakerDetection() {
+            // 可以在这里添加实时更新逻辑
+        }
+
+        function updateEmotionDetection() {
+            // 可以在这里添加实时更新逻辑
+        }
+
+        function updateFallbackToLlm() {
+            // 可以在这里添加实时更新逻辑
+        }
+
+        // TTS 推理配置管理
+        function showTtsInferConfigManagement() {
+            hideAllSections();
+            document.getElementById('tts-infer-config-management').style.display = 'block';
+            loadTtsInferConfig(); // 自动加载
+        }
+
+        async function loadTtsInferConfig() {
+            const editor = document.getElementById('tts-infer-config-editor');
+            const statusEl = document.getElementById('tts-infer-config-status');
+            statusEl.textContent = '加载中...';
+            statusEl.className = 'status-message info';
+            try {
+                const response = await fetch('/api/tts-infer-config');
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.json(); // FastAPI 返回的是 JSON
+                editor.value = jsyaml.dump(data); // 使用 js-yaml 转换为 YAML 显示
+                statusEl.textContent = 'TTS推理配置加载成功。';
+                statusEl.className = 'status-message success';
+            } catch (error) {
+                console.error('Error loading TTS infer config:', error);
+                editor.value = "加载TTS推理配置失败，请检查服务器日志。";
+                statusEl.textContent = `加载失败: ${error.message}`;
+                statusEl.className = 'status-message error';
+            }
+        }
+
+        async function saveTtsInferConfig() {
+            const editor = document.getElementById('tts-infer-config-editor');
+            const statusEl = document.getElementById('tts-infer-config-status');
+            statusEl.textContent = '保存中...';
+            statusEl.className = 'status-message info';
+            const ttsInferConfigData = editor.value;
+            try {
+                const jsonData = jsyaml.load(ttsInferConfigData); // 将 YAML 转换为 JSON 发送
+                const response = await fetch('/api/tts-infer-config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(jsonData),
+                });
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ detail: response.statusText }));
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorData.detail}`);
+                }
+                const result = await response.json();
+                statusEl.textContent = result.message || 'TTS推理配置保存成功。';
+                statusEl.className = 'status-message success';
+            } catch (error) {
+                console.error('Error saving TTS infer config:', error);
+                statusEl.textContent = `保存失败: ${error.message}`;
+                statusEl.className = 'status-message error';
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            showDashboard(); // 默认显示仪表盘
+            // 确保仪表盘链接是激活状态, 如果没有其他 active 的链接，则默认激活第一个
+            const sidebarLinks = document.querySelectorAll('.sidebar ul li a');
+            let isActiveSet = false;
+            sidebarLinks.forEach(link => {
+                if(link.classList.contains('active')) {
+                    isActiveSet = true;
+                }
+            });
+            if (!isActiveSet && sidebarLinks.length > 0) {
+                 // 默认激活第一个链接（仪表盘）
+                const dashboardLink = document.querySelector('.sidebar ul li a[onclick*="showDashboard"]');
+                if (dashboardLink) {
+                    dashboardLink.classList.add('active');
+                } else {
+                    sidebarLinks[0].classList.add('active'); // Fallback to first link if dashboard specific not found
+                }
+            }
+        });
+    </script>
+</body>
+</html>

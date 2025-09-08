@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日志管理 - 智能化小说TTS服务器</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <style>
+        body {
+            padding-top: 20px;
+        }
+        .log-content {
+            max-height: 600px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+            font-family: monospace;
+            white-space: pre-wrap;
+            font-size: 0.9rem;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .log-line {
+            margin: 0;
+            padding: 2px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .log-line:hover {
+            background-color: #e9ecef;
+        }
+        .log-error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .log-warning {
+            color: #fd7e14;
+        }
+        .log-info {
+            color: #0d6efd;
+        }
+        .log-debug {
+            color: #6c757d;
+        }
+        .file-size-bar {
+            height: 20px;
+            margin-top: 5px;
+        }
+        .navbar-brand img {
+            height: 30px;
+            margin-right: 10px;
+        }
+        .log-stats-card {
+            transition: transform 0.2s;
+        }
+        .log-stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="/">
+                    <i class="bi bi-soundwave"></i> 智能化小说TTS服务器
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/">首页</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/tts_test.html">TTS测试</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/settings.html">设置</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/context.html">上下文</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/logs.html">日志管理</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">日志系统概览</h5>
+                        <div>
+                            <button id="refreshStats" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-arrow-clockwise"></i> 刷新
+                            </button>
+                            <button id="cleanLogs" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i> 清理旧日志
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="statsLoading" class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">加载中...</span>
+                            </div>
+                            <p class="mt-2">加载日志统计信息...</p>
+                        </div>
+                        <div id="statsContent" class="d-none">
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <div class="card log-stats-card bg-light">
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title">总文件数</h5>
+                                            <h2 id="totalFiles" class="display-5 text-primary">0</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card log-stats-card bg-light">
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title">总大小</h5>
+                                            <h2 id="totalSize" class="display-5 text-success">0 MB</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card log-stats-card bg-light">
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title">最大文件</h5>
+                                            <h2 id="largestFile" class="display-5 text-warning">-</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h5 class="mb-3">日志文件列表</h5>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>文件名</th>
+                                            <th>大小</th>
+                                            <th>最后修改时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="logFilesList">
+                                        <!-- 日志文件列表将在这里动态加载 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">日志级别管理</h5>
+                        <button id="saveLogLevels" class="btn btn-sm btn-primary">保存更改</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-2 mb-3">
+                                <label for="mainLevel" class="form-label">主服务器</label>
+                                <select id="mainLevel" class="form-select">
+                                    <option value="DEBUG">DEBUG</option>
+                                    <option value="INFO" selected>INFO</option>
+                                    <option value="WARNING">WARNING</option>
+                                    <option value="ERROR">ERROR</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label for="llmLevel" class="form-label">LLM服务</label>
+                                <select id="llmLevel" class="form-select">
+                                    <option value="DEBUG">DEBUG</option>
+                                    <option value="INFO" selected>INFO</option>
+                                    <option value="WARNING">WARNING</option>
+                                    <option value="ERROR">ERROR</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label for="ttsLevel" class="form-label">TTS服务</label>
+                                <select id="ttsLevel" class="form-select">
+                                    <option value="DEBUG">DEBUG</option>
+                                    <option value="INFO" selected>INFO</option>
+                                    <option value="WARNING">WARNING</option>
+                                    <option value="ERROR">ERROR</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label for="modelLevel" class="form-label">模型管理</label>
+                                <select id="modelLevel" class="form-select">
+                                    <option value="DEBUG">DEBUG</option>
+                                    <option value="INFO" selected>INFO</option>
+                                    <option value="WARNING">WARNING</option>
+                                    <option value="ERROR">ERROR</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label for="debugLlmLevel" class="form-label">LLM调试</label>
+                                <select id="debugLlmLevel" class="form-select">
+                                    <option value="DEBUG" selected>DEBUG</option>
+                                    <option value="INFO">INFO</option>
+                                    <option value="WARNING">WARNING</option>
+                                    <option value="ERROR">ERROR</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label for="analyzerLevel" class="form-label">LLM分析器</label>
+                                <select id="analyzerLevel" class="form-select">
+                                    <option value="DEBUG">DEBUG</option>
+                                    <option value="INFO" selected>INFO</option>
+                                    <option value="WARNING">WARNING</option>
+                                    <option value="ERROR">ERROR</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">日志内容查看</h5>
+                        <div>
+                            <select id="logFileSelect" class="form-select form-select-sm d-inline-block" style="width: auto;">
+                                <option value="">选择日志文件</option>
+                            </select>
+                            <input type="number" id="logLines" class="form-control form-control-sm d-inline-block" style="width: 80px;" value="50" min="10" max="1000">
+                            <button id="viewLogFile" class="btn btn-sm btn-primary">查看</button>
+                            <button id="refreshLogContent" class="btn btn-sm btn-outline-secondary" disabled>
+                                <i class="bi bi-arrow-clockwise"></i> 刷新
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="logContentLoading" class="text-center py-5 d-none">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">加载中...</span>
+                            </div>
+                            <p class="mt-2">加载日志内容...</p>
+                        </div>
+                        <div id="logContentContainer" class="log-content d-none">
+                            <!-- 日志内容将在这里动态加载 -->
+                        </div>
+                        <div id="logContentPlaceholder" class="text-center py-5">
+                            <i class="bi bi-file-text" style="font-size: 3rem; color: #ccc;"></i>
+                            <p class="mt-2">请选择一个日志文件查看内容</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 清理日志确认模态框 -->
+    <div class="modal fade" id="cleanLogsModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">确认清理旧日志</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>此操作将删除超过指定天数的所有日志文件。此操作不可撤销！</p>
+                    <div class="mb-3">
+                        <label for="maxAgeDays" class="form-label">保留最近天数</label>
+                        <input type="number" class="form-control" id="maxAgeDays" value="30" min="1" max="365">
+                        <div class="form-text">超过此天数的日志文件将被删除</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-danger" id="confirmCleanLogs">确认清理</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载日志统计信息
+            loadLogStats();
+            
+            // 绑定事件处理器
+            document.getElementById('refreshStats').addEventListener('click', loadLogStats);
+            document.getElementById('cleanLogs').addEventListener('click', showCleanLogsModal);
+            document.getElementById('confirmCleanLogs').addEventListener('click', cleanOldLogs);
+            document.getElementById('saveLogLevels').addEventListener('click', saveLogLevels);
+            document.getElementById('viewLogFile').addEventListener('click', viewLogFile);
+            document.getElementById('refreshLogContent').addEventListener('click', refreshLogContent);
+            
+            // 初始化模态框
+            const cleanLogsModal = new bootstrap.Modal(document.getElementById('cleanLogsModal'));
+            
+            // 加载日志统计信息
+            function loadLogStats() {
+                document.getElementById('statsLoading').classList.remove('d-none');
+                document.getElementById('statsContent').classList.add('d-none');
+                
+                fetch('/api/logs/stats')
+                    .then(response => response.json())
+                    .then(data => {
+                        document.getElementById('totalFiles').textContent = data.file_count;
+                        document.getElementById('totalSize').textContent = data.total_size_mb + ' MB';
+                        
+                        const logFilesList = document.getElementById('logFilesList');
+                        logFilesList.innerHTML = '';
+                        
+                        const logFileSelect = document.getElementById('logFileSelect');
+                        logFileSelect.innerHTML = '<option value="">选择日志文件</option>';
+                        
+                        if (data.files && data.files.length > 0) {
+                            document.getElementById('largestFile').textContent = data.files[0].name;
+                            
+                            data.files.forEach(file => {
+                                // 添加到表格
+                                const row = document.createElement('tr');
+                                row.innerHTML = `
+                                    <td>${file.name}</td>
+                                    <td>${file.size_mb} MB</td>
+                                    <td>${file.last_modified}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary view-log" data-file="${file.name}">查看</button>
+                                    </td>
+                                `;
+                                logFilesList.appendChild(row);
+                                
+                                // 添加到下拉菜单
+                                const option = document.createElement('option');
+                                option.value = file.name;
+                                option.textContent = `${file.name} (${file.size_mb} MB)`;
+                                logFileSelect.appendChild(option);
+                            });
+                            
+                            // 绑定查看日志按钮事件
+                            document.querySelectorAll('.view-log').forEach(button => {
+                                button.addEventListener('click', function() {
+                                    const fileName = this.getAttribute('data-file');
+                                    document.getElementById('logFileSelect').value = fileName;
+                                    viewLogFile();
+                                });
+                            });
+                        }
+                        
+                        document.getElementById('statsLoading').classList.add('d-none');
+                        document.getElementById('statsContent').classList.remove('d-none');
+                    })
+                    .catch(error => {
+                        console.error('加载日志统计信息失败:', error);
+                        alert('加载日志统计信息失败: ' + error.message);
+                        document.getElementById('statsLoading').classList.add('d-none');
+                    });
+            }
+            
+            // 显示清理日志确认模态框
+            function showCleanLogsModal() {
+                cleanLogsModal.show();
+            }
+            
+            // 清理旧日志
+            function cleanOldLogs() {
+                const maxAgeDays = document.getElementById('maxAgeDays').value;
+                
+                fetch('/api/logs/clean', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        max_age_days: parseInt(maxAgeDays),
+                        confirm: true
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    cleanLogsModal.hide();
+                    alert('日志清理完成: ' + data.message);
+                    loadLogStats(); // 重新加载统计信息
+                })
+                .catch(error => {
+                    console.error('清理日志失败:', error);
+                    alert('清理日志失败: ' + error.message);
+                });
+            }
+            
+            // 保存日志级别设置
+            function saveLogLevels() {
+                const levels = {
+                    main: document.getElementById('mainLevel').value,
+                    llm: document.getElementById('llmLevel').value,
+                    tts: document.getElementById('ttsLevel').value,
+                    model: document.getElementById('modelLevel').value,
+                    debug_llm: document.getElementById('debugLlmLevel').value,
+                    llm_based_analyzer: document.getElementById('analyzerLevel').value
+                };
+                
+                fetch('/api/logs/levels', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(levels)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert('日志级别已更新');
+                })
+                .catch(error => {
+                    console.error('更新日志级别失败:', error);
+                    alert('更新日志级别失败: ' + error.message);
+                });
+            }
+            
+            // 当前查看的日志文件
+            let currentLogFile = null;
+            
+            // 查看日志文件内容
+            function viewLogFile() {
+                const logFile = document.getElementById('logFileSelect').value;
+                const lines = document.getElementById('logLines').value;
+                
+                if (!logFile) {
+                    alert('请选择一个日志文件');
+                    return;
+                }
+                
+                currentLogFile = logFile;
+                document.getElementById('refreshLogContent').disabled = false;
+                
+                document.getElementById('logContentPlaceholder').classList.add('d-none');
+                document.getElementById('logContentLoading').classList.remove('d-none');
+                document.getElementById('logContentContainer').classList.add('d-none');
+                
+                fetch(`/api/logs/tail/${logFile}?lines=${lines}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        const logContentContainer = document.getElementById('logContentContainer');
+                        logContentContainer.innerHTML = '';
+                        
+                        if (data.lines && data.lines.length > 0) {
+                            data.lines.forEach(line => {
+                                const logLine = document.createElement('div');
+                                logLine.classList.add('log-line');
+                                
+                                // 根据日志级别添加样式
+                                if (line.includes(' ERROR ')) {
+                                    logLine.classList.add('log-error');
+                                } else if (line.includes(' WARNING ')) {
+                                    logLine.classList.add('log-warning');
+                                } else if (line.includes(' INFO ')) {
+                                    logLine.classList.add('log-info');
+                                } else if (line.includes(' DEBUG ')) {
+                                    logLine.classList.add('log-debug');
+                                }
+                                
+                                logLine.textContent = line;
+                                logContentContainer.appendChild(logLine);
+                            });
+                            
+                            // 滚动到底部
+                            logContentContainer.scrollTop = logContentContainer.scrollHeight;
+                        } else {
+                            logContentContainer.innerHTML = '<div class="text-center py-3">日志文件为空</div>';
+                        }
+                        
+                        document.getElementById('logContentLoading').classList.add('d-none');
+                        document.getElementById('logContentContainer').classList.remove('d-none');
+                    })
+                    .catch(error => {
+                        console.error('加载日志内容失败:', error);
+                        alert('加载日志内容失败: ' + error.message);
+                        document.getElementById('logContentLoading').classList.add('d-none');
+                        document.getElementById('logContentPlaceholder').classList.remove('d-none');
+                    });
+            }
+            
+            // 刷新当前日志内容
+            function refreshLogContent() {
+                if (currentLogFile) {
+                    viewLogFile();
+                }
+            }
+        });
+    </script>
+</body>
+</html> 

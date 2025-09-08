@@ -1,0 +1,307 @@
+{
+    "characters": {
+        "钟离": {
+            "model": "钟离",
+            "aliases": [
+                "narration",
+                "default"
+            ],
+            "description": "默认旁白和角色"
+        },
+        "关羽": {
+            "model": "那维莱特",
+            "aliases": [],
+            "description": ""
+        },
+        "关兴": {
+            "model": "艾尔海森",
+            "aliases": [],
+            "description": ""
+        },
+        "潘璋": {
+            "model": "白术",
+            "aliases": [],
+            "description": ""
+        },
+        "吕蒙": {
+            "model": "白术",
+            "aliases": [],
+            "description": ""
+        },
+        "马忠": {
+            "model": "赛诺",
+            "aliases": [],
+            "description": ""
+        },
+        "廖化": {
+            "model": "莱欧斯利",
+            "aliases": [],
+            "description": ""
+        },
+        "魏军": {
+            "model": "「博士」",
+            "aliases": [],
+            "description": ""
+        },
+        "曹仁": {
+            "model": "常九爷",
+            "aliases": [],
+            "description": ""
+        },
+        "徐晃": {
+            "model": "戴因斯雷布",
+            "aliases": [],
+            "description": ""
+        },
+        "斥候": {
+            "model": "欧洛伦",
+            "aliases": [],
+            "description": ""
+        },
+        "守将": {
+            "model": "霍夫曼",
+            "aliases": [],
+            "description": ""
+        },
+        "司马王甫": {
+            "model": "阿尔卡米",
+            "aliases": [
+                "王甫"
+            ],
+            "description": ""
+        },
+        "辛肥": {
+            "model": "嘉明",
+            "aliases": [],
+            "description": ""
+        },
+        "罗深": {
+            "model": "钟离",
+            "aliases": [],
+            "description": ""
+        },
+        "徐醉": {
+            "model": "「博士」",
+            "aliases": [],
+            "description": ""
+        },
+        "雷川": {
+            "model": "卡齐娜",
+            "aliases": [],
+            "description": ""
+        },
+        "王甫辛肥": {
+            "model": "查尔斯",
+            "aliases": [],
+            "description": ""
+        },
+        "吴军": {
+            "model": "嘉明",
+            "aliases": [],
+            "description": ""
+        },
+        "报信人": {
+            "model": "达达利亚",
+            "aliases": [],
+            "description": ""
+        },
+        "张昭": {
+            "model": "老孟",
+            "aliases": [],
+            "description": ""
+        },
+        "孙尚香": {
+            "model": "凯瑟琳",
+            "aliases": [],
+            "description": ""
+        },
+        "关羽, 王甫": {
+            "model": "阿米娜",
+            "aliases": [],
+            "description": ""
+        },
+        "虞翻": {
+            "model": "霍夫曼",
+            "aliases": [],
+            "description": ""
+        },
+        "孙权": {
+            "model": "莫塞伊思",
+            "aliases": [],
+            "description": ""
+        },
+        "未知": {
+            "model": "优菈",
+            "aliases": [],
+            "description": ""
+        },
+        "顾雍": {
+            "model": "上杉",
+            "aliases": [],
+            "description": ""
+        },
+        "曹丕": {
+            "model": "龙二",
+            "aliases": [],
+            "description": ""
+        },
+        "曹操": {
+            "model": "老孟",
+            "aliases": [],
+            "description": ""
+        },
+        "刘晔": {
+            "model": "田铁嘴",
+            "aliases": [],
+            "description": ""
+        },
+        "老铁匠": {
+            "model": "「白老先生」",
+            "aliases": [],
+            "description": ""
+        },
+        "孟骏": {
+            "model": "龙二",
+            "aliases": [],
+            "description": ""
+        },
+        "冯铁柱": {
+            "model": "霍夫曼",
+            "aliases": [],
+            "description": ""
+        },
+        "程礼": {
+            "model": "老孟",
+            "aliases": [],
+            "description": ""
+        },
+        "探查的士兵": {
+            "model": "神里绫人",
+            "aliases": [],
+            "description": ""
+        },
+        "纪杰": {
+            "model": "「白老先生」",
+            "aliases": [],
+            "description": ""
+        },
+        "沈翊": {
+            "model": "千织",
+            "aliases": [],
+            "description": ""
+        },
+        "程神医": {
+            "model": "霍夫曼",
+            "aliases": [],
+            "description": ""
+        },
+        "村民": {
+            "model": "博易",
+            "aliases": [],
+            "description": ""
+        },
+        "王老头": {
+            "model": "班尼特",
+            "aliases": [],
+            "description": ""
+        },
+        "张承": {
+            "model": "戴因斯雷布",
+            "aliases": [],
+            "description": ""
+        },
+        "诸葛恪": {
+            "model": "阿巴图伊",
+            "aliases": [],
+            "description": ""
+        },
+        "关岩": {
+            "model": "知易",
+            "aliases": [],
+            "description": ""
+        },
+        "百姓": {
+            "model": "米卡",
+            "aliases": [],
+            "description": ""
+        },
+        "谢冲": {
+            "model": "提纳里",
+            "aliases": [],
+            "description": ""
+        },
+        "甘逊": {
+            "model": "赛索斯",
+            "aliases": [],
+            "description": ""
+        },
+        "属下": {
+            "model": "阿贝多",
+            "aliases": [],
+            "description": ""
+        },
+        "校尉": {
+            "model": "上杉",
+            "aliases": [],
+            "description": ""
+        },
+        "敢死队长": {
+            "model": "空",
+            "aliases": [],
+            "description": ""
+        }
+    },
+    "roles": {
+        "中年男声": {
+            "model": "钟离"
+        },
+        "青年男声": {
+            "model": "艾尔海森"
+        },
+        "少女": {
+            "model": "优菈"
+        }
+    },
+    "default": {
+        "model": "钟离"
+    },
+    "narration": {
+        "model": "钟离"
+    },
+    "关兴": {
+        "model": "艾尔海森"
+    },
+    "周山": {
+        "model": "蒂玛乌斯"
+    },
+    "谢冲": {
+        "model": "九条镰治"
+    },
+    "李狗蛋": {
+        "model": "哲平"
+    },
+    "孟骏, 甘逊, 纪杰": {
+        "model": "博来"
+    },
+    "营内士兵": {
+        "model": "阿尔卡米"
+    },
+    "未知": {
+        "model": "旁白"
+    },
+    "张承": {
+        "model": "埃泽"
+    },
+    "朱超": {
+        "model": "知易"
+    },
+    "张明": {
+        "model": "托马"
+    },
+    "游勇": {
+        "model": "阿拉夫"
+    },
+    "中箭男子": {
+        "model": "九条镰治"
+    }
+}

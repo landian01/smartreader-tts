@@ -1,0 +1,20 @@
+llm:
+  api_key: sk-2ec6abec1bbe4b8781ef87d36eaa3b30
+  api_url: https://api.deepseek.com/v1/chat/completions
+  model: deepseek-chat
+text_parsing:
+  enable_emotion_analysis: true
+  enable_emotion_detection: true  
+  enable_speaker_detection: true
+  fallback_to_llm: true
+  mode: auto  # 智能路由：优先使用高级规则分析器，复杂情况使用LLM
+  auto_rule_length_threshold: 10
+  context_window_size: 20
+llm_deepseek:
+  api_key: sk-2ec6abec1bbe4b8781ef87d36eaa3b30
+  api_url: https://api.deepseek.com/v1/chat/completions
+  model: deepseek-chat
+llm_glm_4_9b:
+  api_key: sk-mmasyzambemoezbtjwcxdmkwvvkemvpbsyctyqcvuuxhngaj
+  api_url: https://api.siliconflow.cn/v1/chat/completions
+  model: THUDM/GLM-4-9B-0414

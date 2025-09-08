@@ -1,0 +1,94 @@
+# 本地LLM配置
+# 针对Qwen3-0.6B本地模型的优化配置（轻量版）
+
+# 模型配置
+model:
+  name: "Qwen3-0.6B"  # 使用下载的Qwen3-0.6B轻量模型
+  path: "qwen/Qwen3-0.6B"  # ModelScope路径格式
+  device: "auto"  # 自动选择设备
+  
+  # 推理参数
+  inference:
+    max_new_tokens: 400  # 小模型降低至400保证效率
+    temperature: 0.01       # 极低温度，强制确定性输出
+    do_sample: false        # 确定性输出
+    timeout: 10.0  # 小模型推理更快，降低超时
+    
+  # 显存管理（0.6B模型优化）
+  memory:
+    reserved_mb: 1500      # 大幅降低预留显存，0.6B模型需求小
+    cache_timeout: 600     # 延长缓存时间，小模型加载快
+    emergency_cleanup: true # 启用紧急清理
+
+# 分析策略配置
+analysis:
+  strategy: "hybrid_auto"  # local_only/api_only/hybrid_auto/local_fallback
+  
+  # 文本复杂度判断
+  complexity:
+    threshold: 100         # 字符数阈值
+    patterns: ["对话", "：", "说道", "叫道", "喊道", "问道"]
+    
+  # 失败处理
+  failure_handling:
+    max_local_failures: 3  # 连续失败后切换API
+    max_api_failures: 2    # API失败重试次数  
+    cooldown_seconds: 300  # 失败冷却时间
+    
+  # 性能监控（0.6B优化）
+  performance:
+    local_timeout: 8.0     # 本地超时，小模型更快
+    api_timeout: 30.0      # API超时保持不变
+    stats_window: 10       # 统计窗口大小
+
+# GPU资源管理
+gpu:
+  device: "cuda:0"         # GPU设备
+  max_memory_usage: 0.9    # 最大显存使用率
+  monitor_interval: 30     # 监控间隔(秒)
+  
+  # 显存配置（针对Qwen3-0.6B模型优化）
+  memory_estimates:
+    tts_base: 1500         # TTS基础内存(MB)，略降
+    tts_model: 4000        # TTS模型内存(MB)，略降  
+    llm_model: 1500        # LLM模型内存(MB)，0.6B模型更小
+    buffer: 500            # 缓冲区(MB)
+
+# 日志配置
+logging:
+  level: "INFO"            # DEBUG/INFO/WARNING/ERROR
+  local_llm_debug: false   # 本地LLM详细日志
+  performance_log: true    # 性能日志
+  memory_log: true         # 显存使用日志
+
+# 系统集成 - 禁用本地LLM
+integration:
+  enable_local_llm: false   # 完全禁用本地LLM，节省显存
+  fallback_to_api: true     # 启用API fallback（实际上会直接用API）
+  startup_validation: false # 跳过本地LLM验证，加快启动
+  graceful_degradation: true # 优雅降级到API模式
+
+# 混合分析器配置
+hybrid_analyzer:
+  context_enhancement:
+    enable_context_injection: true  # 启用上下文注入
+    max_characters: 3               # 最大角色数量
+    max_recent_dialogues: 2         # 最大最近对话数量
+    complexity_threshold: 2         # 复杂度阈值
+  performance_monitoring:
+    enable_monitoring: true         # 启用性能监控
+    failure_threshold: 3            # 失败阈值
+    log_performance_stats: true     # 记录性能统计
+    window_size: 50                 # 监控窗口大小
+    cooldown_seconds: 300           # 冷却时间（秒）
+  output_adapter:
+    validate_output: true           # 验证输出格式
+    fallback_on_error: true         # 错误时使用fallback
+    log_adaptation_errors: true     # 记录适配错误
+
+# 开发和调试
+development:
+  mock_model: false        # 是否使用模拟模型
+  skip_download: false     # 跳过模型下载
+  force_cpu: false         # 强制使用CPU
+  debug_prompts: false     # 调试Prompt构建 

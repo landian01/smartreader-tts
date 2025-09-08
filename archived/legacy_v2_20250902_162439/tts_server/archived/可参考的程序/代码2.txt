@@ -1,0 +1,930 @@
+// 版本介绍：调试命令：logger.e("红色")；logger.w("黄色")；logger.i("黑色")；logger.d("灰色")
+// ① 结合网络上的各个版本，又在 K大的指点下，增加了一个追加角色的功能，角色规则可以根据个人的需求修改代码，给有需要的朋友。
+// ② 更改 段落文本结构，dndn 以及 ndnd，如果两个旁白只有一个有角色，两个对话都使用这个角色朗读
+// ③ 增加 DiaRule 变量，可以手动更改参数，已达到更改连续无旁白对话的播放规则
+// ④ 增加 appendRoleMethod 变量，可以手动更改参数 基础角色标志规则🔄默认角色规则🔄禁止追加角色功能
+// ⑤ 增加 randomOrInOrder 变量，可以手动修改参数 用于有些角色使用了多个配置 的选择方式
+// ⑥ 增加 randomOrFixed 变量，可以手动修改参数 用于从角色配置转到配置了多个默认对话 的转场方式
+// ⑦ 增加 调试某些变量 命令，适合查看来源文本的匹配情况，使用方法：在朗读规则编辑状态中，点击右上角三点，选择：设置文本参数，把需要检测的文本，粘贴进去，确认并返回朗读规则编辑状态，点击右上角第一个像小甲虫的图标，调试就能查看
+// ⑧ 基础角色标志规则的意思是：保留每个内置角色 前面的标志，比如女性主角的角色规则，只会保留：①|【女性主角】|👸🏻|♀★，再后面的就不被使用了，所以此方式也适合于，排查角色规则问题
+// ⑨ 已知bug，自定义TTS添加的网络配置，会出现：一段话还没有播放结束(音频获取成功)，下一段话就开始播放，这个bug我在朗读规则里面无法修复。如遇到其他问题，给我发私信
+// ⑩ 修复 连续无旁白对话播放规则，当let DiaRule = 1识别最近一次对话角色时，增加支持dn/dnd/ndn/dndn/ndnd文本结构
+//  PS：因本人不太懂代码，所以估计有很多bug，而且看起来很乱，凑合着用吧，可以手动更改的参数，自己测试一下，找到适合自己的参数，个人推荐♥️：2122 或者 2222
+// ======================== 朗读规则 ========================
+// 连续无旁白对话播放规则：
+let DiaRule = 2; // 0 默认对话角色，1 最近一次对话角色，2 倒数第二个对话角色，3 所有角色配置随机播放
+// 追加角色方式：
+let appendRoleMethod = 1;// 0  禁止追加角色功能，1 默认角色规则，2 基础角色标志规则
+// 多个相同角色配置的选择方式：
+let randomOrInOrder = 2;// 1 随机，2 按顺序，轮流
+// 从角色配置 转到配置了多个默认对话的 转场方式：
+let randomOrFixed = 2;// 1 随机，2 固定选择第一个
+// 固定角色，这里设置为零才可以试测试文本匹配情况
+let fixedRoles = 1;// = 0 不固定，= 1 固定
+// 默认女性主角，此参数可以修改，保留两边的英文双引号
+let heroineRoleValue = "①|【女性主角】|👸🏻|♀★|女主角";
+// 默认男性主角，此参数可以修改，保留两边的英文双引号
+let actorprotagonistRoleValue = "②|【男性主角】|🤴🏻|♂★|男主角";
+// 默认女性少年，此参数可以修改，保留两边的英文双引号
+let girlRoleValue = "③|【女性少年】|👧🏻|♀㊣|女[孩娃童]|丫[头鬟嬛环丫]|幼女|孙女|少女|小姑娘";
+// 默认男性少年，此参数可以修改，保留两边的英文双引号
+let boyRoleValue = "④|【男性少年】|👦🏻|♂㊣|男[孩娃童]|[童孩]子(?![脾气鸡尿])|小(皇帝|家伙|朋友|屁孩|乞丐|[王皇世公胖]子|[孩娃胖虎])|[道药书]童|童声|幼[童儿子]|沙弥|少年|鼻涕娃|放牛娃";
+// 默认女性老年，此参数可以修改，保留两边的英文双引号
+let seniorfemaleRoleValue = "⑤|【女性老年】|👵🏻|♀↑|(?<!少)奶奶|(?<!小)祖宗|祖母|姥姥|((?<![0-9一二两三四五六七八九十百周])天|皇|帝|王|太)后(?![人代辈])|[外婆]婆|[舅妈伯阿大小二三十婆师][妈母娘]|[母娘]亲|[姨姑婶](?![父夫丈爷爹家且]|妈[期纸巾垫疼痛]|(?<=姑)娘)|[夫妇]人|老(太太|太婆|女人|乞婆|年女|妈|母|娘|妇|妪|鸨|尼)|神尼|巫婆|宫主|[圣王虫鬼]母|女([王帝皇尊君神魔巫师]|司令|元帅|将军|军师|参谋|主席|教授|总[统经理裁监]|武神|掌门|长老|[大太宗天]师|[门城宗教]主|[会族道]长|掌柜)";
+// 默认男性老年，此参数可以修改，保留两边的英文双引号
+let seniormaleRoleValue = "⑥|【男性老年】|👴🏻|♂↑|爷爷|祖父|姥爷|外公|太爷|爸|爹|父亲|公公|丈人|(?<![少])[舅伯父爷叔](?![服子家奶姥婆妈母娘哥孙们青侄女俩爵乐特克明仲牙])|[姨姑][夫丈]|师[傅父]|老(.?头|伯|丈|汉|爷|者|仆|奴|革命|中医|先生|乞丐|祖|僧|道)|(总[统经理裁监]|[少中上]将|司令|元帅|将军|军师|参谋|主席|教授|船长|[天仙神魔鬼海][王帝皇尊君]|[大太宗天]师(?![兄姐级椅])|[门城宗教帮]主|仙翁|武神|掌门|头领|长老|巫师|住持|和尚|僧人|禅师|方[丈士]|真君|道[士长君]|道人(?!影型形)|(?<![天人])上人|尊者|护法|修罗(?!刀)|弥勒|[皇王玉](帝|上(?![前报网山车]))|[秦楚韩赵魏齐燕南圣冥]王(?!后)|太上皇|[丞宰]相|提督|同知|知[州县府]|县[令丞]|翰林|大学士|[会族]长|掌柜|樵夫|艄公|渔[夫父]|员外|传教士|夫子(?!嗣)|大夫(?!人)|[太御]医)(?![府衙院庙妃女妻]|夫人|后[人代])";
+// 默认女性青年，此参数可以修改，保留两边的英文双引号
+let youngadultfemaleRoleValue = "⑦|【女性青年】|👩🏻|♀↓|(?<!^(__ALLROLE__)[一-龥，。]{0,40})她(?!的(?!声音))|女青年|女[人生子朋友士郎性声]|[姐妹](?![弟夫家])|少奶奶|娘子|[老富]婆|(?<!老)太太|嫂|妃|婢|妾|姑娘|美人|[美少新贵媳]妇|妇女(?![节权病之意儿活])|[郡宫公女]主|[歌舞宠妖艳名帝]姬|道姑|仙[子女姑]|[灵雪雅倩青]儿|[一二两双三四五六七八九十美神圣仙宫玄侍淑妖魔]女|女(仙|修|警|青年|秘书|经理|助理|老板|教师(?!节)|老师|学生|学徒|徒弟|弟子|庄主|园主|园丁|医生|律师|工程师|演员|舞者|运动员|歌手|导演|制片人|记者|作家|画家|摄影师|模特|设计师|厨师|销售|船员|司机|警察|消防员|军人|志愿者|教练|主播|书记|管理员|员工|职员|职工|工作人员|企业家|华侨|执事|居士|管家|管事|使者|剑客|杀手|刺客|盗匪|乞丐|副将|捕[头快]|保[安镖]|[军法长]官|教[练官习徒]|[大上中少下][尉校士])|保姆|银行柜员|美容师|服务员|空姐|护士|荷官|花魁|售票员";
+// 默认男性青年，此参数可以修改，保留两边的英文双引号
+let youngadultmaleRoleValue = "⑧|【男性青年】|👨🏻|♂↓|(?<!^(__ALLROLE__)[一-龥，。]{0,40})他(?!的(?!声音))|青年|年轻人|男(生|子|人|朋友)|丈夫|先生|少爷|[哥弟](?![妹媳嫂家])|[省部厅局司县处科镇乡村军师旅团营连排班队园院校所警厂学组]长|[片武交乘]警|警[察司官卫员](?![局司])|(秘书|经理|助理|老板|教师(?!节)|老师|学生|学徒|徒弟|弟子|庄主|园主|园丁|医生|律师|工程师|演员|舞者|运动员|歌手|导演|制片人|记者|作家|画家|摄影师|模特|设计师|厨师|销售|船员|司机|警察|消防员|军人|志愿者|教练|主播|书记|管理员|员工|职员|职工|工作人员|企业家|华侨|执事|居士|管家|管事|使者|剑客|杀手|刺客|盗匪|乞丐|副将|捕[头快]|保[安镖]|[军法长]官|教[练官习徒]|[大上中少下][尉校士])|[教帮]众|[王皇世公胖瘦天才长次]子|富[商翁豪]|骑[士手]|店家|店?小二|[摊商小]贩|驸马|进士|状元|举人|书生|衙[内役]|参随|长随|仆役|家丁|侍[卫者]|护卫|门客|[车马轿纤]夫|猎人|小[厮伙]|伙计|家伙|手下|[大壮]汉|(怪|野|神秘|蓑衣|黑[衣脸面袍])人|络腮胡|鹰钩鼻|刀疤脸|黑脸|[有这那旁众来族他的几]个?人|老[大二三]|[大二三四五六七八九十][少郎]|修士";
+// 默认女性中年，此参数可以修改，保留两边的英文双引号
+let olderadultfemaleRoleValue = "⑨|【女性中年】|🤵🏻‍♀️|♀☆|中年妇?女|([敖包毕蔡曹曾陈沈程崔戴邓翟狄丁董杜段樊范斐费冯符傅付甘葛耿龚顾贾关郭韩郝贺何侯胡黄纪季蓟蒋姜焦靳荆康柯孔赖兰雷李黎梁廖林蔺凌刘柳龙娄陆卢鲁罗骆吕马毛茅梅孟莫穆倪聂宁牛欧潘裴彭齐钱乔秦覃邱曲阮单尚邵申石史司舒俞宋苏孙谭汤唐陶田童万王汪韦魏文乌吴武伍习夏项肖萧谢邢熊徐薛闫严燕殷杨姚叶易伊尹余郁袁岳詹章赵甄郑钟周朱祝庄邹左]|上官|诸葛|慕容|司马|司徒|司空|欧阳|轩辕|夏侯|独孤|南宫|万俟|闻人|尉迟|皇甫|太叔|公孙|仲孙|宇文|令狐|呼延|东郭|西门|纳兰|拓跋|(?<![保])安(?![全逸置静排慰康心宁稳])|(?<![告坦自蛋美白])白(?![的白丁眉发菊兰莲露霜霞雪烟云天光色开水富甜皙龙鹿酒粉沙银棋痴子])|(?<![非常经])常(?![常规用委])|(?<![清楚])楚(?!楚)|方(?![才寒晴如允可格平特言子成圆元远正])|高(?![傲兴度达清海])|(?<![歌舞宠妖艳名帝别])姬(?!妾)|江(?![东西南北上下左右心洋苏宁边湖津景阴淮])|金(?![桂莲秋如色叶枝珠竹石光风贵华辉剑坚科龙鸣山属星阳子海元])|(?<![外倭贼草穷敌流强养])寇|(?<!脸)庞(?![大然杂博])|(?<![放兼信担前])任(?![由何意职性命务])|(?<![实措])施(?![展行工压加救法])|(?<![气体])温(?![柔暖和度心室泉水馨热饱情])|向(?![阳日导往来上下左右前后东西南北]|(__ALLROLE__))|(?<![也或不兴])许(?![多久愿可诺下])|(?<![容童])颜(?![悦色面值料如])|(?<![终至异鉴])于(?![是当])|(?<![伸申声一两三四五十几多])张(?![口开]))[一-龥]?([瑷蓓贝璧冰彩偲婵初春慈翠黛娣朵娥铒芳菲霏芬凤馥桂晗菡荷虹欢卉惠慧姬霁佳迦娇姣洁婕瑾锦晶婧菁靓菊娟筠澜岚兰蕾丽莉俐荔俪恋莲琳玲铃翎伶柳璐曼嫚玫妹梅媚美萌檬淼妙苗敏茗沫沐娜妮倪宁萍琪琦芊倩茜俏沁琴晴卿青琼秋苒冉蓉茹芮蕊沙莎姗嬗珊诗淑姝双霜素恬婷童彤婉琬纨薇雯汐夕熙霞娴湘襄筱霄芯馨昕歆杏秀萱璇暄雪雅亚娅艳妍燕嫣雁瑶叶艺伊怡茵英莹盈颖影莺瑛滢雨毓羽予苑瑗媛园悦月玥韵芸昭珍桢贞枝芝芷竹珠紫梓姿]|爱(?![屋好惜心了上吃国意得的着他她])|采(?![纳用集取购摘访样])|(?<![单])纯|(?<![金结枚])丹|红(?![着脸])|(?<![兰白石黄季金梅钱夏杨])花|(?<![光])环(?![绕视])|(?<![安宁静娴])静(?![静止候脉养如])|可(?![能是惜以爱怕用行恶怜笑])|灵(?![机光])|(?<![眼面])露(?![出馅脸面骨个头腿背]|在[外上下前后表面])|(?<![柳皱扬白])眉(?![毛头梢眼目])|(?<![大场噩])梦(?![游魇寐想见到回醒]|初醒)|念(?![叨了念完诵])|凝(?![重视望聚眸])|(?<![轻灵])巧(?![妙合遇])|(?<![温轻])柔(?![声软弱美嫩情顺])|如(?![何果今此同意释]|梦初醒|[一-龥]{1,8}[般样])|爽(?![朗快约文])|(?<![胡相左])思(?![考维绪想念索])|氏(?![族宗祖庙祠])|舒(?![服舒畅适坦心了])|(?<![微])微(?![微笑])|(?<![丁])香|(?<![安关常费甘龙宁齐舒温熊于好有偏善])心(?![潮想说惊中里理软累情事地疼思机眼态动灵烦酸血念领])|欣(?![喜然赏慰怡悦])|(?<![容龙童])颜(?![悦色面值料如])|(?<!中)央(?!求)|依(?![旧靠赖据次然照])|(?<![声嗓])音(?![乐律量调])|玉(?![器树石])|(?<!方圆)圆(?![圆形脸圈润滑满滚])|真(?![心正实不的君]))";
+// 默认男性中年，此参数可以修改，保留两边的英文双引号
+let olderadultmaleRoleValue = "⑩|【男性中年】|🤵🏻‍♂️|♂☆|中年|([敖包毕蔡曹曾陈沈程崔戴邓翟狄丁董杜段樊范斐费冯符傅付甘葛耿龚顾贾关郭韩郝贺何侯胡黄纪季蓟蒋姜焦靳荆康柯孔赖兰雷李黎梁廖林蔺凌刘柳龙娄陆卢鲁罗骆吕马毛茅梅孟莫穆倪聂宁牛欧潘裴彭齐钱乔秦覃邱曲阮单尚邵申石史司舒俞宋苏孙谭汤唐陶田童万王汪韦魏文乌吴武伍习夏项肖萧谢邢熊徐薛闫严燕殷杨姚叶易伊尹余郁袁岳詹章赵甄郑钟周朱祝庄邹左]|上官|诸葛|慕容|司马|司徒|司空|欧阳|轩辕|夏侯|独孤|南宫|万俟|闻人|尉迟|皇甫|太叔|公孙|仲孙|宇文|令狐|呼延|东郭|西门|纳兰|拓跋|(?<![保])安(?![全逸置静排慰康心宁稳])|(?<![告坦自蛋美白])白(?![的白丁眉发菊兰莲露霜霞雪烟云天光色开水富甜皙龙鹿酒粉沙银棋痴子了])|(?<![非常经])常(?![常规用委])|(?<![清楚])楚(?!楚)|方(?![才寒晴如允可格平特言子成圆元远正])|高(?![傲兴度达清海])|(?<![歌舞宠妖艳名帝别])姬(?!妾)|江(?![东西南北上下左右心洋苏宁边湖津景阴淮江])|金(?![桂莲秋如色叶枝珠竹石光风贵华辉剑坚科龙鸣山属星阳子海元])|(?<![外倭贼草穷敌流强养])寇|(?<!脸)庞(?![大然杂博])|(?<![放兼信担前])任(?![由何意职性命务])|(?<![实措])施(?![展行工压加救法])|(?<![气体])温(?![柔暖和度心室泉水馨热饱情])|向(?![阳日导往来上下左右前后东西南北]|(__ALLROLE__))|(?<![也或不兴])许(?![多久愿可诺下])|(?<![容童])颜(?![悦色面值料如])|(?<![终至异鉴])于(?![是当])|(?<![伸申声一两三四五十几多])张(?![口开]))[一-龥]?([骜傲奥白伯邦宝保豹薄钡彪斌彬兵炳播波才灿测策岑畅昌钞朝焯郴宸晨辰琛城诚承澄盛驰佁崇楚川淳聪石德登笛狄迪荻铤丁东栋冬敦跺尔帆繁蜚斐风枫丰锋峰傅甫福富乾刚格工功公固古谷贯冠光广贵国函寒含汗涵翰汉航行豪昊浩河贺何赫亨恒衡弘洪泓鸿宏厚华焕皇晖辉纪奇嘉家剑坚翦建健江睫杰楷缙进景靖竞敬井京炯君钧军俊浚凯康克科珂宽奎魁逵昆坤蓝郎朗乐磊雷利连良梁林霖龙隆轮伦泺律茂猛旻民铭鸣牧南楠诺朋鹏平璞启棋祺谦庆清泉全权群染任仁睿瑞润森山尚绍少召圣胜晟世士树帅顺硕颂松苏泰棠堂涛韬特腾添廷霆汀统桐潼畹唯玮委苇韦威卫巍伟维文武溪兮锡先宪祥翔晓孝新鑫星雄修旭宣轩玄煊学言炎晏岩阳徭耀垚约烨溢奕义逸毅翼乙宇煜裕玙谕瑜沅岳允运赟耘泽章彰柘喆哲振震征峥政智致志仲忠壮卓訾耔子宗佐]|秉(?![公正持性烛承])|(?<![渊])博(?![士导学])|(?<![常])常(?![常用规年见来在])|超(?![级过人越出重速车了强])|成(?![功为了立果年绩熟人套长就天])|达(?![到成标])|(?<![万许])多(?![少个的了次么年些方如数达])|发(?![现明声了起烧给出货红])|(?<![但不平])凡(?![是人心事])|方(?![便式面法言才])|飞(?![快奔翔回过来跃行舞])|(?<![刘黄林陆江])海|(?<![走避离放张想常高颜易左开])开(?![口门开心始好完会车发工头采学拓启除天了玩])|立(?![刻即志])|(?<![闪响])亮(?![相了剑瞎眼出点])|(?<![明])明(?![白天年明确显智知])|品(?![尝位味德格行性])|(?<![整平看])齐(?![声心力聚整名])|(?<![加增勉])强(?![行调制烈迫势求悍硬力化])|(?<![突忽天自当仍坦])然(?![后而])|(?<![面心大])善(?![良意心于待解])|生(?![出了存日活成命气疏])|书(?![桌本记店生籍房写包法])|(?<!严)肃(?![然立穆清])|(?<![白天])天(?![真天然])|笑(?![面容声脸了死得着点])|信(?![心念任息仰了])|(?<![高振])兴(?![奋高趣致起])|(?<!喜洋)洋(?![气洋])|永(?![远不])|勇(?![敢猛夺])|(?<![好朋校战])友(?![好善])|(?<![真的没只占拥稀太])有财|(?<![远])远(?![远望离大嫁])|元(?![气神帅宝婴])|展(?![开示望现露出])|正(?![要在准想常式经是事面能确襟好脸巧])|之(?![前后]))";
+// 默认对话角色，此参数不要修改
+let dialogueRoleValue = "";
+// 所有标签tag数组及所有默认角色规则数组
+let diyList = {dialogue: {name: "对话🗣️", value: dialogueRoleValue}, heroine: {name: "①女性主角👸🏻", value: heroineRoleValue}, actorprotagonist: {name: "② 男性主角🤴🏻", value: actorprotagonistRoleValue}, girl: {name: "③ 女性少年👧🏻", value: girlRoleValue}, boy: {name: "④ 男性少年👦🏻", value: boyRoleValue}, seniorfemale: {name: "⑤ 女性老年👵🏻", value: seniorfemaleRoleValue}, seniormale: {name: "⑥ 男性老年👴🏻", value: seniormaleRoleValue}, youngadultfemale: {name: "⑦ 女性青年👩🏻", value: youngadultfemaleRoleValue}, youngadultmale: {name: "⑧ 男性青年👨🏻", value: youngadultmaleRoleValue}, olderadultfemale: {name: "⑨ 女性中年🤵🏻‍♀️", value: olderadultfemaleRoleValue}, olderadultmale: {name: "⑩ 男性中年🤵🏻‍♂️", value: olderadultmaleRoleValue}};
+// 默认正则(旁白在前)，此参数可以修改，保留两边的英文双引号
+let narrationFrontRegex = "(?<!((__ALLROLE__)[一-龥&&[^听传的]]{1,20}|(__ALLROLE__)[是有][一-龥]{1,20}的|([跟陪给指对朝向冲拉拍拿塞等待送与亲吻抓抚摸逗瞅望问视让认像往替按打骂斥责推扑掏甩讽告诉猜请]|发现|觉得|难为|担心|安慰|介绍|靠近|料到|原来|清楚|[碰找遇提飞想走来爬接追][到上起及]|[吩嘱]咐|[只发察]觉|不[知满理]|[知难]道|[阻制废防不禁终]止|理[会睬]|把(?![门手])|将(?!来)|住(?![的着])|入(?![门口])|看(?![门守护])|(?<![听却])见|(?<!传来|听到|听见|来)了|(?<![曾上前原现新责])任(?![务性期督])|贴(?![身])|(同[意情]?|(?<![听直])到|(?<![主网])管|(?<!不)过|(?<!传)出|制[一-龥]?|[上起及帮助乎答从和怕顾])(?=(__ROLE__))|着(?!((?!__ALLROLE__)[一-龥]){0,10}的|(__ALLROLE__)[一-龥]{0,10}的(__ROLE__))|(?<![现好就])在(?![一-龥]{1,5}的[一-龥]{0,2}(__ROLE__))|被(?![动骂坑打抓]|[一-龥]{0,5}(__ROLE__)[一-龥]{0,5}[打截]断|[一-龥]{0,10}的)|(?<![呼喊大])叫(__ALLROLE__)的)((?!__ALLROLE__)[一-龥&&[^听传]]){0,10})[一-龥&&[^听传的]]{0,2})(__ROLE__)(?!.{0,50}(只听|听到|听见|(听(?![出了完])|传来)[一-龥]{0,10}((__ALLROLE__)|声|音|嚎|叫|语|咆哮|娇叱)|[，。？！…][一-龥]{0,10}(__ALLROLE__))|(?<=^(__ROLE__))的(__ALLROLE__))";
+// 默认正则(旁白在后)，此参数可以修改，保留两边的英文双引号
+let narrationBackRegex = "(?<!((__ALLROLE__)[一-龥&&[^听传的]]{1,20}|(__ALLROLE__)[是有][一-龥]{1,20}的|([跟陪给指对朝向冲拉拍拿塞等待送与亲吻抓抚摸逗瞅望问视让认像往替按打骂斥责推扑掏甩讽告诉猜请]|发现|觉得|难为|担心|安慰|介绍|靠近|料到|原来|清楚|[碰找遇提飞想走来爬接追][到上起及]|[吩嘱]咐|[只发察]觉|不[知满理]|[知难]道|[阻制废防不禁终]止|理[会睬]|把(?![门手])|将(?!来)|住(?![的着])|入(?![门口])|看(?![门守护])|(?<![听却])见|(?<!传来|听到|听见|来)了|(?<![曾上前原现新责])任(?![务性期督])|贴(?![身])|(同[意情]?|(?<![听直])到|(?<![主网])管|(?<!不)过|(?<!传)出|制[一-龥]?|[上起及帮助乎答从和怕顾])(?=(__ROLE__))|着(?!((?!__ALLROLE__)[一-龥]){0,10}的|(__ALLROLE__)[一-龥]{0,10}的(__ROLE__))|(?<![现好就])在(?![一-龥]{1,5}的[一-龥]{0,2}(__ROLE__))|被(?![动骂坑打抓]|[一-龥]{0,5}(__ROLE__)[一-龥]{0,5}[打截]断|[一-龥]{0,10}的)|(?<![呼喊大])叫(__ALLROLE__)的)((?!__ALLROLE__)[一-龥&&[^听传]]){0,10}|(__ALLROLE__).{0,200}[，。？！…][^听传]{0,10})[一-龥&&[^听传的]]{0,2})(__ROLE__)(?!.{0,5}(只听|听到|听见|(听(?![出了完])|传来)[一-龥]{0,10}((__ALLROLE__)|声|音|嚎|叫|语|咆哮|娇叱))|(?<=^(__ROLE__))的(__ALLROLE__))";
+// 替换正则中的__ALLROLE__
+let useAllRole = true;
+// 最近一次对话角色参数
+let hisTtsId = 0;
+// 临时文本数组;
+let historicalTextList = Array ();
+// 历史对话 ID数组
+let historicalDialogueIdList = Array ();
+
+// 朗读规则
+let SpeechRuleJS = {
+	// 规则名称
+	name: "旁白/对话 930",
+	id: "ttsrv.multi_voice_custom",
+	// 规则作者
+	author: "TTS Server 生存意志 20230731",
+	// 规则版本
+	version: 13,
+
+	// 标签设置
+	tags: {
+		narration: "旁白",
+		dialogue: "对话"
+	},
+
+	// 设置标签的默认参数
+	tagsData: {
+		// 标签为对话的设置
+		dialogue: {
+			// 自定义角色
+			role: {
+				label: "匹配角色名",
+				hint: "可用|分隔"
+			},
+			// 追加角色设置
+			defaultRole: {
+				label: "是否追加默认角色",
+				hint: "　　如果不使用追加角色功能，请在匹配角色名的输入框中，添加所需要的角色名或者角色规则。\n　　追加的角色规则，可以在朗读规则中，查看、修改、删除，也可以在朗读规则里面修改 appendRoleMethod 的值，禁止追加角色功能 = 0、默认角色规则 = 1、基础角色标志规则 = 2，来实现三种方式间的切换。",
+				items: '{"dialogue": "不追加", "heroine": "① 女性主角👸🏻", "actorprotagonist": "② 男性主角🤴🏻", "girl": "③ 女性少年👧🏻", "boy": "④ 男性少年👦🏻", "seniorfemale": "⑤ 女性老年👵🏻", "seniormale": "⑥ 男性老年👴🏻", "youngadultfemale": "⑦ 女性青年👩🏻", "youngadultmale": "⑧ 男性青年👨🏻", "olderadultfemale": "⑨ 女性中年🤵🏻‍♀️", "olderadultmale": "⑩ 男性中年🤵🏻‍♂️"}',
+				default: 'dialogue'
+			},
+			// 旁白在前正则表达式
+			fRegex: {
+				label: "正则(旁白在前)",
+				hint: "在对话前的旁白中匹配角色，可用__ROLE__代替角色名"
+			},
+			// 旁白在后正则表达式
+			bRegex: {
+				label: "正则(旁白在后)",
+				hint: "在对话后的旁白中匹配角色，可用__ROLE__代替角色名"
+			},
+			// 是否作为默认对话
+			defaultFlag: {
+				label: "作为默认对话",
+				hint: "　　在无法识别对话角色的情况下，会使用默认对话。\n　　如果存在多个默认对话，那么则会随机选择默认对话的配置进行朗读。",
+				items: '{true: "是", false: "否"}',
+				default: 'false'
+			}
+		}
+	},
+
+	// 自动生成各角色显示的名称，根据用户配置的标签(tag)名称及角色规则(tagData["role"])
+	getTagName(tag, tagData) {
+		if ("dialogue" == tag && ("dialogue" == tagData["defaultRole"] || "undefined" == typeof(tagData["defaultRole"]))) {
+			let rsTag = "对话";
+			if ("undefined" != typeof(tagData["defaultFlag"]) && "true" == tagData["defaultFlag"]) {
+				rsTag = rsTag + "(默认)";
+			}
+			if ("undefined" != typeof(tagData["role"]) && "" != tagData["role"]) {
+				let roleStr = "" + tagData["role"];
+				roleStr = roleStr.replace(/\n|([①②③④⑤⑥⑦⑧⑨⑩].*[★㊣↑↓☆])?([^\"\n]*)/g, "$1$2");
+				if (roleStr.length > 15) {
+					roleStr = roleStr.substring(0, 15) + "..";
+				}
+				rsTag = "🗣️ " + roleStr;
+			}
+			return rsTag;
+		}
+		else if ("narration" != tag) {
+			let rsTag = diyList[tagData["defaultRole"]].name;
+			if ("undefined" != typeof(tagData["role"]) && "" != tagData["role"]) {
+				let roleStr = "" + this.getRoleStr(tagData["role"]);
+				roleStr = roleStr.replace(/\n/g, "");
+				if (roleStr.length > 15) {
+					roleStr = roleStr.substring(0, 15) + "..";
+				}
+				rsTag = rsTag + " " + roleStr;
+			}
+			return rsTag;
+		} else {
+			return "旁白";
+		}
+	},
+
+	// 长句分割规则，上层程序需用此方法，所以方法名不能更改
+	splitText(text) {
+		let separatorStr = "。？?！!;；"
+		let list = []
+		let tmpStr = ""
+		text.split("").forEach((char, index) => {
+			tmpStr += char
+
+			if (separatorStr.includes(char)) {
+				list.push(tmpStr)
+				tmpStr = ""
+			} else if (index === text.length - 1) {
+				list.push(tmpStr);
+			}
+		})
+
+		return list.filter(item => item.replace(/[“”]/g, '').trim().length > 0);
+	},
+
+	// 获取tag的index(序列)，根据tag数组，voiceID
+	getTagIdxByVoiceID(tag, voiceID) {
+		// 如果没有tag属性，返回 -1
+		if ("undefined" == typeof(tag)) {
+			return -1;
+		}
+		// 如果在tag中找到了voiceID，则返回此voiceID在tag数组中的序列
+		for (let i = 0; i < tag.length; i++) {
+			if (voiceID == tag[i].id) {
+				return i;
+			}
+		}
+		// 否则返回 -1
+		return -1;
+	},
+
+	// 获取tag的value(值)，根据tag数组的index(序列)
+	getTagValueByIndex(tag, index) {
+		// 如果没有tag属性或者index < 0，则返回 空
+		if (0 > index || "undefined" == typeof(tag)) {
+			return "";
+		} else {
+			// 否则返回tag数组序列为index的value的值
+			return tag[index].value;
+		}
+	},
+
+	// 获取默认对话的TTSID，根据defaultVoice数组
+	getDefaultVoiceID(defaultVoice) {
+		let voiceIDs = [];
+		let a = 0;
+		// 循环获取defaultVoice中为"true"的属性，并添加到voiceIDs数组的最后
+		for (idx in defaultVoice) {
+			if ("false" != defaultVoice[idx].value) {
+				voiceIDs.push(defaultVoice[idx]);
+			}
+		}
+		// 如果voiceIDs数组个数大于0，则运行以下代码，否则返回 -1
+		if (voiceIDs.length > 0) {
+			// 如果只有一个，则返回这一个的ID
+			if (voiceIDs.length == 1) {
+				return voiceIDs[0].id;
+			} else {
+				if (1 == randomOrInOrder) {
+					// 如果voiceIDs数组存在多个，则随机选择一个
+					return voiceIDs[Math.floor(Math.random() * voiceIDs.length)].id;
+				}
+				if (2 == randomOrInOrder) {
+					if (historicalDialogueIdList.length > 0) {
+						for (let i = 0; i < voiceIDs.length - 1; i++) {
+							if (historicalDialogueIdList[historicalDialogueIdList.length-1] == voiceIDs[i].id) {
+								a = i + 1;
+							}
+						}
+						if (1 == randomOrFixed) {
+							if (0 == a) {
+								return voiceIDs[Math.floor(Math.random() * voiceIDs.length)].id;
+							}
+						}
+					}
+					return voiceIDs[a].id
+				}
+			}
+		} else {
+			return -1;
+		}
+	},
+
+	// 如果 list tag 为 dialogue，则设置 list 的 id 属性 为 id
+	setVoiceID(list, id) {
+		list.forEach((item, index) => {
+			if ("dialogue" == item.tag) {
+				item.id = id;
+			}
+		});
+	},
+
+	// 获取用|分隔的全部角色名
+	getAllRoleStr(roles) {
+		let allrole = [];
+		for (roleIdx in roles) {
+			// 如果没有roles[roleIdx]属性或者roles[roleIdx].value属性等于空，则退出循环
+			if ("undefined" == typeof(roles[roleIdx]) || "" == roles[roleIdx].value) {
+				continue;
+			}
+			importPackage(java.util.regex);
+			// 去除roles[roleIdx].value值里面的换行符
+			let tmpRoleValue = Pattern.compile("\\n").matcher(roles[roleIdx].value).replaceAll("");
+			// 如果 tmpRoleValue 值等于空，则退出循环
+			if ("" == tmpRoleValue) {
+				continue;
+			}
+			// 以 | 分隔的文本转为数组
+			let tmpRoles = tmpRoleValue.split("\\|");
+			for (i in tmpRoles) {
+				// 如果 allrole 数组中没有 tmpRoles[i] 这个值，则把这个值添加到 allrole 数组的最后位置
+				if (allrole.indexOf(tmpRoles[i])) {
+					allrole.push(tmpRoles[i]);
+				}
+			}
+		}
+		// 返回 allrole 数组 以 | 分隔转文本的值
+		return allrole.join("|");
+	},
+
+	// 判断正则匹配结果，使用(配置角色，全部角色，旁白规则，旁白文本)，找到返回true，没有找到返回false
+	getMatchRegexFalg(roleValue, allroleStr, regexStr, str) {
+		if ("" == roleValue || "" == regexStr || "" == str) {
+			return false;
+		}
+		importPackage(java.util.regex);
+		// 去除roles[roleIdx].value值里面的换行符
+		let tmpRoleValue = Pattern.compile("\\n").matcher(roleValue).replaceAll("");
+		// // 如果 tmpRoleValue 值等于空，则返回 false
+		if ("" == tmpRoleValue) {
+			return false;
+		}
+		// 把 regexStr 中的 "__ROLE__" 替换成 tmpRoleValue
+		let tmpRegexStr = Pattern.compile("__ROLE__").matcher(regexStr).replaceAll(tmpRoleValue);
+		// logger.w("allrole:" + allroleStr);
+		if ("" != allroleStr) {
+			// 把 regexStr 中的 "__ALLROLE__" 替换成 allroleStr
+			tmpRegexStr = Pattern.compile("__ALLROLE__").matcher(tmpRegexStr).replaceAll(allroleStr);
+		}
+		// 查看合成之后 tmpRegexStr 的值
+		// logger.e(tmpRegexStr);
+		// 如果tmpRegexStr不等于空，则执行以下代码进行查找判断，否则直接返回 false
+		if ("" != tmpRegexStr) {
+			// 使用tmpRegexStr正则表达式，匹配str，如果匹配成功，则返回 true，否则返回 false
+			if (Pattern.compile(tmpRegexStr).matcher(str).find()) {
+				return true;
+			}
+		}
+		return false;
+	},
+
+	// matchRole(是否旁白在前，旁白，角色, 全部角色名str，正则_旁白在前，正则_旁白在后)，根据查找结果，如果为真返回对话ID，如果为假返回-1。
+	matchRole(preTextFlag, narrText, roles, allroleStr, fRegexs, bRegexs) {
+		let tmpIdList = [];
+		for (roleIdx in roles) {
+			if ("undefined" == typeof(roles[roleIdx]) || "" == roles[roleIdx].value) {
+				continue;
+			}
+			let regex = this.getTagValueByIndex(bRegexs, this.getTagIdxByVoiceID(bRegexs, roles[roleIdx].id));
+			if ("" == regex) {
+				// 旁白在后的正则表达式
+				regex = narrationBackRegex;
+			}
+			if (preTextFlag) {
+				regex = this.getTagValueByIndex(fRegexs, this.getTagIdxByVoiceID(fRegexs, roles[roleIdx].id));
+				if ("" == regex) {
+					// 旁白在前的正则表达式
+					regex = narrationFrontRegex;
+				}
+			}
+			let flag = this.getMatchRegexFalg(roles[roleIdx].value, allroleStr, regex, narrText);
+			// 多角色相同配置随机播放
+			if (flag) {
+				if (0 ==fixedRoles) {
+					tmpIdList.push(roles[roleIdx]);
+				} else {
+					return roles[roleIdx].id;
+				}
+			}
+		}
+		logger.e("\n测试的旁白文本：");
+		logger.i(narrText);
+		logger.e("与以下 " +tmpIdList.length + " 个配置 匹配，如果为空则会使用 对话(默认) 配置")
+		logger.i(tmpIdList);
+		if  (0 == fixedRoles) {
+			return this.getDefaultVoiceID(tmpIdList);
+		} else {
+			return -1;
+		}
+	},
+
+	// 最后一次的对话角色
+	getClosestNarration(list, dialogueIndex) {
+		let closestNarrationBeforeIndex = -1;
+		let closestNarrationAfterIndex = -1;
+		importPackage(java.util.regex);
+		for (let i = dialogueIndex - 1; i >= 0; i--) {
+			if (list[i].tag === "narration") {
+				let tmpValue = Pattern.compile("^(\\s|\\p{C}|\\p{P}|\\p{Z}|\\p{S})+$").matcher(list[i].text).replaceAll("");
+				// logger.e(tmpValue);
+				if ("" == tmpValue) {
+					continue;
+				}
+				closestNarrationBeforeIndex = i;
+				break;
+			}
+		}
+		for (let i = dialogueIndex + 1; i < list.length; i++) {
+			if (list[i].tag === "narration") {
+				let tmpValue = Pattern.compile("^(\\s|\\p{C}|\\p{P}|\\p{Z}|\\p{S})+$").matcher(list[i].text).replaceAll("");
+				if ("" == tmpValue) {
+					continue;
+				}
+				closestNarrationAfterIndex = i;
+				break;
+			}
+		}
+		let closestNarrationIndex = -1;
+		if (closestNarrationBeforeIndex === -1 && closestNarrationAfterIndex !== -1) {
+			closestNarrationIndex = closestNarrationAfterIndex;
+		} else if (closestNarrationBeforeIndex !== -1 && closestNarrationAfterIndex === -1) {
+			closestNarrationIndex = closestNarrationBeforeIndex;
+		} else if (closestNarrationBeforeIndex !== -1 && closestNarrationAfterIndex !== -1) {
+			closestNarrationIndex =
+				dialogueIndex - closestNarrationBeforeIndex <= closestNarrationAfterIndex - dialogueIndex ?
+				closestNarrationBeforeIndex :
+				closestNarrationAfterIndex;
+		}
+		if (closestNarrationIndex !== -1) {
+			return {
+				content: list[closestNarrationIndex].text,
+				index: closestNarrationIndex,
+			};
+		}
+		return null;
+	},
+
+	// 获取用|分隔的角色名
+	getRoleStr(roles) {
+		let diyRole = [];
+		importPackage(java.util.regex);
+		let roleStr = String(roles).replace(/\|+/gm,"|").replace(/\|\n /gm,"|").replace(/\n/gm,"|").replace(/ /gm,"");
+		let tmpRoleValue = Pattern.compile("\\n").matcher(roleStr).replaceAll("");
+		let tmpRoles = tmpRoleValue.split("\\|");
+		for (i in tmpRoles) {
+			if (diyRole.indexOf(tmpRoles[i])) {
+				diyRole.push(tmpRoles[i]);
+			}
+		}
+		return diyRole.join("|");
+	},
+
+	// 追加角色
+	getTmpRoleList(tmpList, tagsData, tmpRoleList, appendRoleMethod) {
+		let tmpRoleValue ="";
+		let addRole = "";
+		let addFlag = "dialogue";
+		let a = 0;
+		let b = "false";
+		for (var i = 0; i < tmpList.length; i++) {
+			if (tmpList == tagsData['dialogue']['defaultRole']) {
+				if ("undefined" != typeof(tagsData['dialogue']['defaultRole'])) {
+					addRole = "";
+					addFlag = tagsData['dialogue']['defaultRole'][i].value;
+				}
+			}
+			else if (tmpList == tagsData['dialogue']['role']) {
+				if ("undefined" != typeof(tagsData['dialogue']['defaultRole'])) {
+					for (j=0;j<tagsData['dialogue']['defaultRole'].length;j++){
+						if (tmpList[i].id == tagsData['dialogue']['defaultRole'][j].id){
+							a = j;
+							b = "true";
+							break;
+						}
+					}
+				}
+				if ("undefined" == typeof(tagsData['dialogue']['defaultRole'] || "true" != b) && ("undefined" == typeof(tagsData['dialogue']['role']) || "" == tagsData['dialogue']['role'][i].value)) {
+					addRole = "";
+					addFlag = "dialogue"
+				} else if (("undefined" == typeof(tagsData['dialogue']['role']) || "undefined" == typeof(tagsData['dialogue']['role'][i]) || "" == tagsData['dialogue']['role'][i].value) && "undefined" != typeof(tagsData['dialogue']['defaultRole']) && "true" == b) {
+					addRole = "";
+					addFlag = tagsData['dialogue']['defaultRole'][a].value;
+				} else if ("" != tagsData['dialogue']['role'][i].value && ("undefined" == typeof(tagsData['dialogue']['defaultRole']) || "true" != b)) {
+					addRole = tagsData['dialogue']['role'][i].value;
+					addFlag = "dialogue"
+				} else if ("" != tagsData['dialogue']['role'][i].value && "true" == b) {
+					addRole = tagsData['dialogue']['role'][i].value;
+					addFlag = tagsData['dialogue']['defaultRole'][a].value
+				}
+			}
+			addRole = this.getRoleStr(addRole);
+			if ("" != addRole && "dialogue" != addFlag) {
+				if (1 == appendRoleMethod) {
+					tmpRoleValue = addRole + '|' + diyList[addFlag].value;
+				}
+				if (2 == appendRoleMethod) {
+					tmpRoleValue = addRole + '|' + this.thinRolesRule(diyList[addFlag].value);
+				}
+			} 
+			else if ("" != addRole && "dialogue" == addFlag) {
+				tmpRoleValue = addRole;
+			}
+			else {
+				if (1 == appendRoleMethod) {
+					tmpRoleValue = diyList[addFlag].value;
+				}
+				if (2 == appendRoleMethod) {
+					tmpRoleValue = this.thinRolesRule(diyList[addFlag].value);
+				}
+			}
+			tmpList[i].value = tmpRoleValue;
+			tmpRoleList.push(tmpList[i]);
+		}
+		return tmpRoleList;
+	},
+
+	// 精简角色规则，保留基础标志角色规则以及把[\u4e00-\u9fa5]替换成[一-龥]
+	thinRolesRule(value) {
+		return value.replace(/([①②③④⑤⑥⑦⑧⑨⑩].*[★㊣↑↓☆])[^\"\n]*/gm,"$1").replace(/\\u4e00-\\u9fa5/gm, "一-龥")
+	},
+
+	// 缓存(数组, 数据, 返回数组中倒数第 i 个元素)
+	cache(arr, data, i) {
+		let historicalText = "";
+		if (10 == arr.length) {
+			// 删除 arr 数组中的第一个元素
+			arr.shift();
+		}
+		if (10 > arr.length) {
+			// historicalText = "测试，缓存第" + (arr.length+1) + "次!";
+			// 在 arr 数组最后添加一个元素
+			arr.push(historicalText + data);
+		}
+		if (0 == i) {
+			return arr.length;
+		}
+		else if (0 < i && arr.length >= i) {
+			historicalText = arr[arr.length-i]
+			return historicalText;
+		} else {
+			return arr;
+		}
+	},
+
+	// 判断倒数第一次、倒数第二次及倒数第三次，是否都为默认对话
+	defaultDialogueID(defaultFlags) {
+		let voiceIDs = [];
+		let a = 0;
+		let b = 0;
+		let c = 0;
+		for (idx in defaultFlags) {
+			if ("true" == defaultFlags[idx].value) {
+				voiceIDs.push(defaultFlags[idx]);
+			}
+		}
+		if (voiceIDs.length > 2) {
+			voiceIDs.forEach((item, i) => {
+				if (1 <= historicalDialogueIdList.length && historicalDialogueIdList[historicalDialogueIdList.length-1] == item.id) {
+					a = 1;
+				}
+				if (2 <= historicalDialogueIdList.length && historicalDialogueIdList[historicalDialogueIdList.length-2] == item.id) {
+					b = 2;
+				}
+				if (3 <= historicalDialogueIdList.length && historicalDialogueIdList[historicalDialogueIdList.length-3] == item.id) {
+					c = 5;
+				}
+			});
+			return (a + b + c);
+		} else {
+			return -1;
+		}
+	},
+
+	// 处理来源文本，上层程序需用此方法，所以方法名不能更改
+	handleText(text, tagsData) {
+		const list = [];
+		let tmpStr = "";
+		let endTag = "narration";
+		// 测试缓存文本
+		// let text = this.cache(historicalTextList, text, 1);
+		// 按字符历遍来源文本，以区分对话和旁白，并把它们分开
+		text.split("").forEach((char, index) => {
+			tmpStr += char;// 逐渐把历遍到的字符添加到临时字符串
+
+			if (char === '“') {// 历遍到字符 “ 时，默认标签为对话
+				endTag = "dialogue";
+				if (tmpStr != "“") {// 把历遍到字符 “ 之前的临时字符串，默认标签为旁白
+					tmpStr = tmpStr.slice(0, -1);// 排除最后获取到的字符 “ (左边的双引号)
+					list.push({
+						// 文本
+						text: tmpStr,
+						// 标签
+						tag: "narration"
+					});
+				}
+				tmpStr = "";// 重置临时字符串
+			} else if (char === '”') {// 历遍到字符 ” 时，默认标签为旁白
+				endTag = "narration";
+				if (tmpStr != "”") {// 把历遍到字符 ” 之前的临时字符串，默认标签为对话
+					tmpStr = tmpStr.slice(0, -1);// 排除最后获取到的字符 ” (右边的双引号)
+					list.push({
+						// 文本
+						text: tmpStr,
+						// 标签
+						tag: "dialogue"
+					});
+				}
+				tmpStr = "";// 重置临时字符串
+			} else if (index === text.length - 1) {
+				list.push({
+					text: tmpStr,
+					tag: endTag
+				});
+			}
+		});
+
+		if ("undefined" == typeof(tagsData['dialogue']) || 0 == list.length) {
+			return list;
+		}
+		// logger.w(tagsData['dialogue']);
+
+		if (0 < appendRoleMethod && 3 > appendRoleMethod) {
+			// 追加角色代码
+			if ("undefined" != typeof(tagsData['dialogue']['role']) || "undefined" == typeof(tagsData['dialogue']['defaultRole'])) {
+				let tmpList;
+				const tmpRoleList = [];
+				if ("undefined" == typeof(tagsData['dialogue']['defaultRole']) && "undefined" == typeof(tagsData['dialogue']['role'])) {
+					return list;
+				}
+				else if ("undefined" == typeof(tagsData['dialogue']['defaultRole']) && "undefined" != typeof(tagsData['dialogue']['role'])) {
+					tmpList = tagsData['dialogue']['role'];
+					tmpRoleList = this.getTmpRoleList(tmpList, tagsData, tmpRoleList, appendRoleMethod);
+				} 
+				else if ("undefined" != typeof(tagsData['dialogue']['defaultRole']) && "undefined" == typeof(tagsData['dialogue']['role'])) {
+					tmpList = tagsData['dialogue']['defaultRole'];
+					tmpRoleList = this.getTmpRoleList(tmpList, tagsData, tmpRoleList, appendRoleMethod);
+				}
+				else {
+					tmpList = tagsData['dialogue']['role'];
+					tmpRoleList = this.getTmpRoleList(tmpList, tagsData, tmpRoleList, appendRoleMethod);
+					for (i =0; i<tmpRoleList.length;i++){
+						for (j =0; j<tagsData['dialogue']['defaultRole'].length;j++){
+							if (tmpRoleList[i].id == tagsData['dialogue']['defaultRole'][j].id){
+								tagsData['dialogue']['defaultRole'].remove(tagsData['dialogue']['defaultRole'][j]);
+							}
+						}
+					}
+					tmpList = tagsData['dialogue']['defaultRole'];
+					tmpRoleList = this.getTmpRoleList(tmpList, tagsData, tmpRoleList, appendRoleMethod)
+				}
+			}
+		};
+
+		// 文本结构
+		let textStructure = "";
+		// 旁白数量
+		let narrationTotal = 0;
+		// 对话数量
+		let dialogueTotal = 0;
+		// 旁白文本
+		let narrationText = "";
+		list.forEach((item, i) => {
+			if ("dialogue" == item.tag) {
+				// 如果符合条件，则在 textStructure 后面加 d
+				textStructure = textStructure + "d";
+				// dialogueTotal +1
+				dialogueTotal++;
+			} else {
+				// 否则在 textStructure 后面加 n
+				textStructure = textStructure + "n";
+				// narrationTotal +1
+				narrationTotal++;
+				// 获取到旁白文本
+				narrationText = item.text;
+			}
+		});
+
+		if("d" != textStructure) {
+			hisTtsId = 0
+		}
+        // ⑩ 修复支持更多文本结构
+		if("nd" == textStructure  || "dn" == textStructure  || "dnd" == textStructure  || "ndn" == textStructure  || "dndn" == textStructure  || "ndnd" == textStructure) {
+			hisTtsId = -1
+		}
+		// 默认对话的id、value的属性数组
+		let defaultFlags = tagsData['dialogue']['defaultFlag'];
+		logger.e("对话(默认)  配置共" + defaultFlags.length + "个，如下：");
+		logger.i(defaultFlags)
+		// 如果存在多个默认对话配置，则随机选择一个
+		let defaultTtsID = this.getDefaultVoiceID(defaultFlags);
+
+		// 有旁白和对话
+		if (narrationTotal > 0 && dialogueTotal > 0) {
+			let roles = tagsData['dialogue']['role'];
+			// 角色规则数组
+			if (0 < appendRoleMethod && 3 > appendRoleMethod) {
+				roles = tmpRoleList;
+			}
+			// 旁白在前规则的正则表达式
+			let fRegexs = tagsData['dialogue']['fRegex'];
+			// 旁白在后规则的正则表达式
+			let bRegexs = tagsData['dialogue']['bRegex'];
+			let allroleStr = "";
+			// 如果 useAllRole 为 true ，则获取 allroleStr
+			if (useAllRole) {
+				// 所有配置的角色规则的字符串
+				allroleStr = this.getAllRoleStr(roles);
+			}
+			let tmpTtsID = -1;
+			// 新增变量，第二个旁白文本 id
+			let tmpTtsTwoID = -1;
+			// 如果旁白数量等于 1，则执行以下代码
+			if (1 == narrationTotal) {
+				// 定义 preTextFlag 是否旁白在前 的变量为 false
+				let preTextFlag = false;
+				// 如果 textStructure 第1个字符为 n
+				if ("n" == textStructure.charAt(0)) {
+					// 则 preTextFlag 等于 true
+					preTextFlag = true;
+				}
+				tmpTtsID = this.matchRole(preTextFlag, narrationText, roles, allroleStr, fRegexs, bRegexs);
+				// 如果没有获取到真正的 tmpTtsID ，则执行
+				if (-1 == tmpTtsID) {
+					// 反向 preTextFlag 是否旁白在前 变量，获取 tmpTtsID
+					tmpTtsID = this.matchRole(!preTextFlag, narrationText, roles, allroleStr, fRegexs, bRegexs);
+				}
+				// 如果正确获取到 tmpTtsID 的值，则执行
+				if (-1 != tmpTtsID) {
+					// 运行 setVoiceID 方法，把 tmpTtsID 添加或修改 list 中 tag = dialogue 的 id 值
+					this.setVoiceID(list, tmpTtsID);
+				} else if (-1 != defaultTtsID) {
+					// 否则使用默认对话ID defaultTtsID
+					this.setVoiceID(list, defaultTtsID);
+				}
+				if (-1 != tmpTtsID) {
+					// 运行 setVoiceID 方法，把 tmpTtsID 添加或修改 list 中 tag = dialogue 的 id 值
+					this.setVoiceID(list, tmpTtsID);
+					if(-1 == hisTtsId) {
+						// 如果 DiaRule = 默认对话，则留空
+						if (0 == DiaRule) {
+						} else if (1 == DiaRule) {
+							hisTtsId = tmpTtsID
+						}
+					}
+				} else if (-1 != defaultTtsID) {
+					this.setVoiceID(list, defaultTtsID);
+					if(-1 == hisTtsId) {
+						hisTtsId = defaultTtsID
+					}
+				}
+			} else if ("ndn" == textStructure) {// 如果获取到的文本结构为 旁白、对话、旁白，则执行以下代码
+				// 尝试使用旁白在前及第一次的旁白文本获取 tmpTtsID
+				tmpTtsID = this.matchRole(true, list[0].text, roles, allroleStr, fRegexs, bRegexs);
+				// 如果第一次的旁白文本获取 tmpTtsID 不成功，则使用旁白在后及第二次旁白文本获取 tmpTtsID
+				if (-1 == tmpTtsID) {
+					tmpTtsID = this.matchRole(false, list[2].text, roles, allroleStr, fRegexs, bRegexs);
+				}
+				// 如果正确获取到 tmpTtsID ，做执行
+				if (-1 != tmpTtsID) {
+					// 修改 list 对话ID为 tmpTtsID
+					list[1].id = tmpTtsID;
+				} else if (-1 != defaultTtsID) {
+					// 否则修改 list 对话 ID 为默认对话 defaultTtsID
+					list[1].id = defaultTtsID;
+				}
+				   // ⑩修复支持ndn文本结构
+					if(-1 == hisTtsId) {
+                    if (1 == DiaRule) {
+					   hisTtsId = tmpTtsID
+                       }
+                    }  // 以上⑩新增
+			} else if ("ndnd" == textStructure) {// 如果获取到的文本结构为 旁白、对话、旁白、对话，则执行以下代码
+				// 尝试使用旁白在前及第一次的旁白文本获取 tmpTtsID
+				tmpTtsID = this.matchRole(true, list[0].text, roles, allroleStr, fRegexs, bRegexs);
+				// 尝试使用旁白在前及第二次的旁白文本获取 tmpTtsID
+				tmpTtsTwoID = this.matchRole(true, list[2].text, roles, allroleStr, fRegexs, bRegexs);
+				// 如果正确获取到 tmpTtsID ，做执行
+				if (-1 != tmpTtsID) {
+					// 修改 list 对话ID为 tmpTtsID
+					list[1].id = tmpTtsID;
+				} else if (-1 != tmpTtsTwoID) {
+					// 否则修改 list 对话 ID 为默认对话 tmpTtsTwoID
+					list[1].id = tmpTtsTwoID;
+				} else if (-1 != defaultTtsID) {
+					// 否则修改 list 对话 ID 为默认对话 defaultTtsID
+					list[1].id = defaultTtsID;
+				}
+				// 如果正确获取到 tmpTtsTwoID ，做执行
+				if (-1 != tmpTtsTwoID) {
+					list[3].id = tmpTtsTwoID;
+				} else if (-1 != tmpTtsID) {
+					// 否则修改 list 对话 ID 为默认对话 tmpTtsID
+					list[3].id = tmpTtsID;
+				} else if (-1 != defaultTtsID) {
+					// 否则修改 list 对话 ID 为默认对话 defaultTtsID
+					list[3].id = defaultTtsID;
+				}
+			       // ⑩修复支持ndnd文本结构
+					if(-1 == hisTtsId) {
+                    if (1 == DiaRule) {
+					   hisTtsId = tmpTtsTwoID
+                       }
+                    }  //以上⑩新增
+			} else if ("dndn" == textStructure) {// 如果获取到的文本结构为 对话、旁白、对话、旁白，则执行以下代码
+				// 尝试使用旁白在后及第一次的旁白文本获取 tmpTtsID
+				tmpTtsID = this.matchRole(false, list[1].text, roles, allroleStr, fRegexs, bRegexs);
+				// 尝试使用旁白在后及第二次的旁白文本获取 tmpTtsID
+				tmpTtsTwoID = this.matchRole(false, list[3].text, roles, allroleStr, fRegexs, bRegexs);
+				// 如果正确获取到 tmpTtsID ，做执行
+				if (-1 != tmpTtsID) {
+					// 修改 list 对话ID为 tmpTtsID
+					list[0].id = tmpTtsID;
+				} else if (-1 != tmpTtsTwoID) {
+					// 否则修改 list 对话 ID 为默认对话 tmpTtsTwoID
+					list[0].id = tmpTtsTwoID;
+				} else if (-1 != defaultTtsID) {
+					// 否则修改 list 对话 ID 为默认对话 defaultTtsID
+					list[0].id = defaultTtsID;
+				}
+				// 如果正确获取到 tmpTtsTwoID ，做执行
+				if (-1 != tmpTtsTwoID) {
+					// 修改 list 对话ID为 tmpTtsTwoID
+					list[2].id = tmpTtsTwoID;
+				} else if (-1 != tmpTtsID) {
+					// 否则修改 list 对话 ID 为默认对话 tmpTtsID
+					list[2].id = tmpTtsID;
+				} else if (-1 != defaultTtsID) {
+					// 否则修改 list 对话 ID 为默认对话 defaultTtsID
+					list[2].id = defaultTtsID;
+				}
+				   // ⑩修复支持dndn文本结构
+					if(-1 == hisTtsId) {
+                    if (1 == DiaRule) {
+					   hisTtsId = tmpTtsTwoID
+                       }
+                    }  //以上⑩新增
+			} else {// 如果超出以上 textStructure 状态，测试时可能ID会显示异常
+				if (0 == DiaRule) {
+					// 默认对话
+					if (-1 != defaultTtsID) {
+						this.setVoiceID(list, defaultTtsID);
+					}
+				}
+				if (1 == DiaRule) {
+					for (i in list) {
+						if ("dialogue" == list[i].tag) {
+							let closestNarration = this.getClosestNarration(list, Number(i));
+							if (closestNarration) {
+								let preTextFlag = false;
+								if (i > closestNarration.index) {
+									preTextFlag = true;
+								}
+								tmpTtsID = this.matchRole(preTextFlag, closestNarration.content, roles, allroleStr, fRegexs, bRegexs);
+								if (-1 != tmpTtsID) {
+									list[i].id = tmpTtsID;
+								} else if (-1 != defaultTtsID) {
+									list[i].id = defaultTtsID;
+								}
+							} else {
+								// 默认对话
+								if (-1 != defaultTtsID) {
+									this.setVoiceID(list, defaultTtsID);
+								}
+								break;
+							}
+						}
+					}
+				}
+				if (2 == DiaRule) {
+					// 默认对话
+					if (-1 != defaultTtsID) {
+						this.setVoiceID(list, defaultTtsID);
+					}
+				}
+				// 所有无法识别的对话,使用所有配置随机，留空就好， 程序本身功能
+				if (3 == DiaRule) {
+				}
+			}
+		}
+
+		// 只有对话
+		if (dialogueTotal > 0 && 0 == narrationTotal) {
+			// 默认对话
+			if (0 == DiaRule) {
+				if (-1 != defaultTtsID) {
+					this.setVoiceID(list, defaultTtsID);
+				}
+			}
+
+			// 最后一次对话
+			if (1 ==DiaRule) {
+				if(0 < hisTtsId) {
+					this.setVoiceID(list, hisTtsId);
+				} else {
+					if (-1 != defaultTtsID) {
+						this.setVoiceID(list, defaultTtsID);
+					}
+				}
+			}
+
+			// 缓存测试 以及 测试 DialogueID 的值， ID 值 可以根据自己的配置，修改
+			// historicalDialogueIdList.push("1688888881230");logger.e(historicalDialogueIdList.length)
+			// historicalDialogueIdList.push("1688888881220");logger.e(historicalDialogueIdList.length);
+			// historicalDialogueIdList.push("1690626923338");logger.e(historicalDialogueIdList.length);
+			// historicalDialogueIdList.push("1689298938331");logger.e(historicalDialogueIdList.length);
+			
+			// 倒数第二次对话
+			if (2 ==DiaRule) {
+				let DialogueID = this.defaultDialogueID(defaultFlags);
+				// logger.e("\n默认对话ID判断结果：");
+				// logger.i(DialogueID);
+				// 多配置随机
+				if (1 == randomOrInOrder) {
+					if (1 < historicalDialogueIdList.length && historicalDialogueIdList[historicalDialogueIdList.length-1] != historicalDialogueIdList[historicalDialogueIdList.length-2]) {
+						this.setVoiceID(list, historicalDialogueIdList[historicalDialogueIdList.length-2]);
+					} else {
+						if (-1 != defaultTtsID) {
+							this.setVoiceID(list, defaultTtsID);
+						}
+					}
+				}
+				// 多配置轮播
+				if (2 == randomOrInOrder) {
+					// 缓存数量 小于或等于 1，则执行
+					if (1 >= historicalDialogueIdList.length) {
+						if (-1 != defaultTtsID) {
+							this.setVoiceID(list, defaultTtsID);
+						}
+					}
+					// 缓存数量 等于 2，则执行
+					else if (2 == historicalDialogueIdList.length) {
+						// 最后两个对话 ID，全是默认对话 ID
+						if (3 == DialogueID) {
+							if (-1 != defaultTtsID) {
+								this.setVoiceID(list, defaultTtsID);
+							}
+						} else {// 最后两个对话 ID，不全是默认对话 ID
+							if (historicalDialogueIdList[historicalDialogueIdList.length-1] == historicalDialogueIdList[historicalDialogueIdList.length-2]) {
+								if (-1 != defaultTtsID) {
+									this.setVoiceID(list, defaultTtsID);
+								}
+							} else {
+								this.setVoiceID(list, historicalDialogueIdList[historicalDialogueIdList.length-2])
+							}
+						}
+					}
+					// 缓存数量 大于 2，则执行
+					else if (2 < historicalDialogueIdList.length) {
+						// 最后三个对话ID，或者最后两个对话 ID，全是默认对话 ID
+						if (8 == DialogueID || 3 == DialogueID) {
+							if (-1 != defaultTtsID) {
+								this.setVoiceID(list, defaultTtsID);
+							}
+						} else {
+							if (historicalDialogueIdList[historicalDialogueIdList.length-1] == historicalDialogueIdList[historicalDialogueIdList.length-2]) {
+								this.setVoiceID(list, historicalDialogueIdList[historicalDialogueIdList.length-3])
+							} else {
+								this.setVoiceID(list, historicalDialogueIdList[historicalDialogueIdList.length-2])
+							}
+						}
+					}
+				}
+			}
+
+			// 所有无法识别的对话,使用所有配置随机，留空就好， 程序本身功能
+			if (3 ==DiaRule) {
+			}
+		}
+
+		list.forEach((item, i) => {
+			if ("dialogue" == item.tag) {
+				// logger.e(item.id);
+				// 这种只缓存对话 ID 方式，如果连续出现多段旁白，后面的对话识别可能会出现异常，但是如果把旁白 ID 也缓存，那么就存在一个问题，多少个段落的纯旁白之后，重置缓存
+				this.cache(historicalDialogueIdList, item.id, -1)
+			}
+		});
+
+		logger.e("\n如果不需要相同角色多个配置，请排查自己的角色规则。");
+		return list;
+	}
+};

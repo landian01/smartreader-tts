@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能化小说TTS服务器</title>
+    <link rel="stylesheet" href="css/modern-app.css">
+    <link rel="stylesheet" href="css/notifications.css">
+    <!-- Material Design Icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <!-- Google Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+</head>
+<body>
+    <!-- 主应用容器 -->
+    <div class="app-container">
+        <!-- 侧边导航 -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="material-symbols-outlined">record_voice_over</span>
+                    <span class="logo-text">TTS Server</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="#workspace" class="menu-item active" data-view="workspace">
+                    <span class="material-symbols-outlined">workspace_premium</span>
+                    <span class="menu-text">TTS 工作台</span>
+                </a>
+                <a href="#analysis" class="menu-item" data-view="analysis">
+                    <span class="material-symbols-outlined">analytics</span>
+                    <span class="menu-text">分析结果</span>
+                </a>
+                <a href="#characters" class="menu-item" data-view="characters">
+                    <span class="material-symbols-outlined">people</span>
+                    <span class="menu-text">角色管理</span>
+                </a>
+                <a href="#models" class="menu-item" data-view="models">
+                    <span class="material-symbols-outlined">model_training</span>
+                    <span class="menu-text">模型管理</span>
+                </a>
+                <a href="#system" class="menu-item" data-view="system">
+                    <span class="material-symbols-outlined">monitoring</span>
+                    <span class="menu-text">系统监控</span>
+                </a>
+                <a href="#settings" class="menu-item" data-view="settings">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="menu-text">系统设置</span>
+                </a>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot online"></span>
+                    <span class="status-text">服务运行中</span>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- TTS 工作台视图 -->
+            <div class="view active" id="workspace-view">
+                <div class="view-header">
+                    <h1 class="view-title">TTS 工作台</h1>
+                    <p class="view-subtitle">输入小说文本，智能分析并生成高质量语音</p>
+                </div>
+                
+                <!-- 快速状态卡片 -->
+                <div class="status-cards">
+                    <div class="status-card">
+                        <div class="status-icon">
+                            <span class="material-symbols-outlined">psychology</span>
+                        </div>
+                        <div class="status-info">
+                            <div class="status-value" id="llm-status">检测中...</div>
+                            <div class="status-label">智能分析</div>
+                        </div>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-icon">
+                            <span class="material-symbols-outlined">record_voice_over</span>
+                        </div>
+                        <div class="status-info">
+                            <div class="status-value" id="tts-models">加载中...</div>
+                            <div class="status-label">可用音色</div>
+                        </div>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-icon">
+                            <span class="material-symbols-outlined">speed</span>
+                        </div>
+                        <div class="status-info">
+                            <div class="status-value" id="processing-speed">--</div>
+                            <div class="status-label">处理速度</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 主工作区 -->
+                <div class="workspace-container">
+                    <!-- 文本输入区 -->
+                    <div class="workspace-panel input-panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title">
+                                <span class="material-symbols-outlined">edit_note</span>
+                                文本输入
+                            </h3>
+                            <div class="panel-actions">
+                                <button class="btn-icon" id="paste-btn" title="粘贴">
+                                    <span class="material-symbols-outlined">content_paste</span>
+                                </button>
+                                <button class="btn-icon" id="clear-btn" title="清空">
+                                    <span class="material-symbols-outlined">clear_all</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="panel-content">
+                            <textarea 
+                                id="text-input" 
+                                class="text-input" 
+                                placeholder="请输入小说文本...&#10;&#10;例如：&#10;天色渐晚，院子里静悄悄的。&#10;&#10;“你还没睡吗？”李明轻声问道。&#10;&#10;“嗯，我在等你。”她温柔地回答。"
+                                rows="15"
+                            ></textarea>
+                            <div class="input-stats">
+                                <span id="char-count">0 字符</span>
+                                <span id="estimated-time">预计处理时间: 0 秒</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 分析配置区 -->
+                    <div class="workspace-panel config-panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title">
+                                <span class="material-symbols-outlined">tune</span>
+                                分析配置
+                            </h3>
+                        </div>
+                        <div class="panel-content">
+                            <div class="config-section">
+                                <label class="config-label">分析策略</label>
+                                <div class="radio-group">
+                                    <label class="radio-item">
+                                        <input type="radio" name="strategy" value="auto" checked>
+                                        <span class="radio-custom"></span>
+                                        <span class="radio-label">智能模式</span>
+                                        <span class="radio-desc">自动选择最佳策略</span>
+                                    </label>
+                                    <label class="radio-item">
+                                        <input type="radio" name="strategy" value="llm_only">
+                                        <span class="radio-custom"></span>
+                                        <span class="radio-label">LLM 模式</span>
+                                        <span class="radio-desc">使用大语言模型</span>
+                                    </label>
+                                    <label class="radio-item">
+                                        <input type="radio" name="strategy" value="rule_only">
+                                        <span class="radio-custom"></span>
+                                        <span class="radio-label">规则模式</span>
+                                        <span class="radio-desc">基于规则分析</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="config-section">
+                                <label class="config-label">功能选项</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" id="enable-context" checked>
+                                        <span class="checkbox-custom"></span>
+                                        <span class="checkbox-label">启用上下文分析</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" id="enable-emotion" checked>
+                                        <span class="checkbox-custom"></span>
+                                        <span class="checkbox-label">情感分析</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" id="enable-speaker" checked>
+                                        <span class="checkbox-custom"></span>
+                                        <span class="checkbox-label">说话人识别</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="config-section">
+                                <label class="config-label">语音参数</label>
+                                <div class="slider-group">
+                                    <div class="slider-item">
+                                        <label class="slider-label">语速</label>
+                                        <div class="slider-container">
+                                            <input type="range" id="speed-slider" min="0.5" max="2.0" step="0.1" value="1.0">
+                                            <span class="slider-value" id="speed-value">1.0x</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 开始分析按钮 -->
+                            <button class="btn-primary btn-large" id="analyze-btn">
+                                <span class="material-symbols-outlined">auto_awesome</span>
+                                开始智能分析
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 进度指示器 -->
+                <div class="progress-container" id="progress-container" style="display: none;">
+                    <div class="progress-header">
+                        <h3 class="progress-title">正在处理中...</h3>
+                        <button class="btn-icon" id="cancel-btn">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+                    <div class="progress-steps">
+                        <div class="progress-step active" data-step="preprocess">
+                            <div class="step-icon">
+                                <span class="material-symbols-outlined">edit_note</span>
+                            </div>
+                            <div class="step-info">
+                                <div class="step-title">文本预处理</div>
+                                <div class="step-desc">清洗和分段</div>
+                            </div>
+                        </div>
+                        <div class="progress-step" data-step="analyze">
+                            <div class="step-icon">
+                                <span class="material-symbols-outlined">psychology</span>
+                            </div>
+                            <div class="step-info">
+                                <div class="step-title">智能分析</div>
+                                <div class="step-desc">识别角色和情感</div>
+                            </div>
+                        </div>
+                        <div class="progress-step" data-step="assign">
+                            <div class="step-icon">
+                                <span class="material-symbols-outlined">people</span>
+                            </div>
+                            <div class="step-info">
+                                <div class="step-title">角色分配</div>
+                                <div class="step-desc">匹配音色模型</div>
+                            </div>
+                        </div>
+                        <div class="progress-step" data-step="generate">
+                            <div class="step-icon">
+                                <span class="material-symbols-outlined">record_voice_over</span>
+                            </div>
+                            <div class="step-info">
+                                <div class="step-title">语音生成</div>
+                                <div class="step-desc">合成音频文件</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span id="progress-text">准备开始...</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                </div>
+                
+                <!-- 结果展示区 -->
+                <div class="results-container" id="results-container" style="display: none;">
+                    <div class="results-header">
+                        <h3 class="results-title">分析结果</h3>
+                        <div class="results-actions">
+                            <button class="btn-secondary" id="export-btn">
+                                <span class="material-symbols-outlined">download</span>
+                                导出结果
+                            </button>
+                            <button class="btn-primary" id="generate-audio-btn">
+                                <span class="material-symbols-outlined">play_arrow</span>
+                                生成语音
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="results-content">
+                        <!-- 分析统计 -->
+                        <div class="analysis-stats">
+                            <div class="stat-item">
+                                <span class="stat-value" id="total-segments">--</span>
+                                <span class="stat-label">总片段数</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="dialogue-segments">--</span>
+                                <span class="stat-label">对话片段</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="narration-segments">--</span>
+                                <span class="stat-label">旁白片段</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="detected-speakers">--</span>
+                                <span class="stat-label">识别角色</span>
+                            </div>
+                        </div>
+                        
+                        <!-- 片段列表 -->
+                        <div class="segments-list" id="segments-list">
+                            <!-- 动态生成的片段卡片 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 其他视图占位符 -->
+            <div class="view" id="analysis-view">
+                <div class="view-header">
+                    <h1 class="view-title">分析结果</h1>
+                    <p class="view-subtitle">查看详细的文本分析结果和统计信息</p>
+                </div>
+                
+                <div class="view-content">
+                    <div class="analysis-container">
+                        <!-- 操作栏 -->
+                        <div class="action-bar">
+                            <button class="btn-secondary" id="refresh-analysis-btn">
+                                <span class="material-symbols-outlined">refresh</span>
+                                刷新
+                            </button>
+                            <button class="btn-secondary" id="clear-analysis-btn">
+                                <span class="material-symbols-outlined">delete_sweep</span>
+                                清空历史
+                            </button>
+                            <div class="search-box">
+                                <span class="material-symbols-outlined">search</span>
+                                <input type="text" id="analysis-search" placeholder="搜索分析记录">
+                            </div>
+                        </div>
+                        
+                        <!-- 统计卡片 -->
+                        <div class="stats-cards">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <span class="material-symbols-outlined">analytics</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="total-analysis">--</div>
+                                    <div class="stat-label">分析次数</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <span class="material-symbols-outlined">text_fields</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="total-segments">--</div>
+                                    <div class="stat-label">分析段落</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <span class="material-symbols-outlined">people</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="unique-speakers">--</div>
+                                    <div class="stat-label">说话人数</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <span class="material-symbols-outlined">sentiment_satisfied</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="unique-emotions">--</div>
+                                    <div class="stat-label">情感类型</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 分析历史列表 -->
+                        <div class="analysis-history">
+                            <div class="history-header">
+                                <h3>分析历史</h3>
+                                <div class="filter-tabs">
+                                    <button class="filter-tab active" data-filter="all">全部</button>
+                                    <button class="filter-tab" data-filter="today">今天</button>
+                                    <button class="filter-tab" data-filter="week">本周</button>
+                                    <button class="filter-tab" data-filter="month">本月</button>
+                                </div>
+                            </div>
+                            
+                            <div class="history-list" id="analysis-history-list">
+                                <!-- 分析记录将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 加载状态 -->
+                        <div class="loading-state" id="analysis-loading">
+                            <div class="loading-spinner"></div>
+                            <p>正在加载分析历史...</p>
+                        </div>
+                        
+                        <!-- 空状态 -->
+                        <div class="empty-state" id="analysis-empty" style="display: none;">
+                            <div class="empty-icon">
+                                <span class="material-symbols-outlined">analytics</span>
+                            </div>
+                            <h3>暂无分析记录</h3>
+                            <p>在工作台进行文本分析后，结果将显示在这里</p>
+                            <button class="btn-primary" onclick="window.modernTTSApp.switchView('workspace')">
+                                <span class="material-symbols-outlined">workspace_premium</span>
+                                前往工作台
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 分析详情模态框 -->
+                <div class="modal" id="analysis-detail-modal">
+                    <div class="modal-content large">
+                        <div class="modal-header">
+                            <h3 id="analysis-detail-title">分析详情</h3>
+                            <button class="modal-close" id="analysis-detail-close">
+                                <span class="material-symbols-outlined">close</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="analysis-detail-content" id="analysis-detail-content">
+                                <!-- 分析详情内容将通过JavaScript填充 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="view" id="characters-view">
+                <div class="view-header">
+                    <h1 class="view-title">角色管理</h1>
+                    <p class="view-subtitle">管理角色音色映射和设置</p>
+                </div>
+                
+                <div class="view-content">
+                    <div class="characters-container">
+                        <!-- 操作按钮 -->
+                        <div class="action-bar">
+                            <button class="btn-primary" id="add-character-btn">
+                                <span class="material-symbols-outlined">person_add</span>
+                                添加角色映射
+                            </button>
+                            <button class="btn-secondary" id="refresh-characters-btn">
+                                <span class="material-symbols-outlined">refresh</span>
+                                刷新
+                            </button>
+                            <div class="search-box">
+                                <span class="material-symbols-outlined">search</span>
+                                <input type="text" id="character-search" placeholder="搜索角色名称或音色模型">
+                            </div>
+                        </div>
+                        
+                        <!-- 统计信息 -->
+                        <div class="stats-cards">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <span class="material-symbols-outlined">people</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="total-characters">--</div>
+                                    <div class="stat-label">总角色数</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <span class="material-symbols-outlined">record_voice_over</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="unique-models">--</div>
+                                    <div class="stat-label">使用的音色</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <span class="material-symbols-outlined">settings</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="default-model">--</div>
+                                    <div class="stat-label">默认音色</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 角色映射表格 -->
+                        <div class="table-container">
+                            <table class="characters-table">
+                                <thead>
+                                    <tr>
+                                        <th>角色名称</th>
+                                        <th>音色模型</th>
+                                        <th>模型类型</th>
+                                        <th>最后更新</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="characters-table-body">
+                                    <!-- 角色数据将通过JavaScript动态加载 -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- 加载状态 -->
+                        <div class="loading-state" id="characters-loading">
+                            <div class="loading-spinner"></div>
+                            <p>正在加载角色信息...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 添加/编辑角色对话框 -->
+                <div class="modal" id="character-modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="character-modal-title">添加角色映射</h3>
+                            <button class="modal-close" id="character-modal-close">
+                                <span class="material-symbols-outlined">close</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="character-form">
+                                <div class="form-group">
+                                    <label for="character-name">角色名称</label>
+                                    <input type="text" id="character-name" required placeholder="输入角色名称">
+                                </div>
+                                <div class="form-group">
+                                    <label for="character-model">音色模型</label>
+                                    <select id="character-model" required>
+                                        <option value="">请选择音色模型</option>
+                                        <!-- 模型选项将通过JavaScript动态加载 -->
+                                    </select>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" class="btn-secondary" id="character-cancel">取消</button>
+                                    <button type="submit" class="btn-primary" id="character-save">保存</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="view" id="models-view">
+                <div class="view-header">
+                    <h1 class="view-title">模型管理</h1>
+                    <p class="view-subtitle">管理 TTS 模型和参考音频</p>
+                </div>
+                
+                <div class="view-content">
+                    <div class="models-container">
+                        <!-- 操作栏 -->
+                        <div class="action-bar">
+                            <button class="btn-secondary" id="refresh-models-btn">
+                                <span class="material-symbols-outlined">refresh</span>
+                                刷新模型
+                            </button>
+                            <button class="btn-secondary" id="rescan-models-btn">
+                                <span class="material-symbols-outlined">scanner</span>
+                                重新扫描
+                            </button>
+                            <div class="search-box">
+                                <span class="material-symbols-outlined">search</span>
+                                <input type="text" id="model-search" placeholder="搜索模型名称、角色或标签">
+                            </div>
+                        </div>
+                        
+                        <!-- 模型统计 -->
+                        <div class="stats-cards">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <span class="material-symbols-outlined">model_training</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="total-models">--</div>
+                                    <div class="stat-label">总模型数</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <span class="material-symbols-outlined">sentiment_satisfied</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="total-emotions">--</div>
+                                    <div class="stat-label">支持情感</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <span class="material-symbols-outlined">library_music</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="total-references">--</div>
+                                    <div class="stat-label">参考音频</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 筛选器 -->
+                        <div class="filter-bar">
+                            <div class="filter-group">
+                                <label>性别：</label>
+                                <select id="gender-filter">
+                                    <option value="">全部</option>
+                                    <option value="male">男性</option>
+                                    <option value="female">女性</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-group">
+                                <label>收藏：</label>
+                                <select id="favorite-filter">
+                                    <option value="">全部</option>
+                                    <option value="favorited">仅收藏</option>
+                                    <option value="not-favorited">未收藏</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>排序：</label>
+                                <select id="sort-models">
+                                    <option value="name">按名称</option>
+                                    <option value="emotions">按情感数</option>
+                                    <option value="references">按音频数</option>
+                                    <option value="recent">最近使用</option>
+                                </select>
+                            </div>
+                            <div class="filter-actions">
+                                <button class="btn-secondary" id="clear-filters">
+                                    <span class="material-symbols-outlined">clear_all</span>
+                                    清除筛选
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 模型网格 -->
+                        <div class="models-grid" id="models-grid">
+                            <!-- 模型卡片将通过JavaScript动态生成 -->
+                        </div>
+                        
+                        <!-- 加载状态 -->
+                        <div class="loading-state" id="models-loading">
+                            <div class="loading-spinner"></div>
+                            <p>正在加载模型信息...</p>
+                        </div>
+                        
+                        <!-- 空状态 -->
+                        <div class="empty-state" id="models-empty" style="display: none;">
+                            <div class="empty-icon">
+                                <span class="material-symbols-outlined">model_training</span>
+                            </div>
+                            <p>未找到匹配的模型</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 模型详情模态框 -->
+                <div class="modal" id="model-detail-modal">
+                    <div class="modal-content large">
+                        <div class="modal-header">
+                            <h3 id="model-detail-title">模型详情</h3>
+                            <button class="modal-close" id="model-detail-close">
+                                <span class="material-symbols-outlined">close</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="model-detail-content" id="model-detail-content">
+                                <!-- 模型详情内容将通过JavaScript填充 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="view" id="system-view">
+                <div class="view-header">
+                    <h1 class="view-title">系统监控</h1>
+                    <p class="view-subtitle">监控系统状态和性能指标</p>
+                </div>
+                
+                <div class="view-content">
+                    <div class="system-container">
+                        <!-- 系统状态卡片 -->
+                        <div class="system-status-grid">
+                            <div class="status-card-large">
+                                <div class="status-card-header">
+                                    <h3>系统运行状态</h3>
+                                    <div class="status-indicator">
+                                        <span class="status-dot online" id="system-status-dot"></span>
+                                        <span class="status-text" id="system-status-text">运行中</span>
+                                    </div>
+                                </div>
+                                <div class="status-card-body">
+                                    <div class="metric-item">
+                                        <span class="metric-label">运行时间：</span>
+                                        <span class="metric-value" id="system-uptime">--</span>
+                                    </div>
+                                    <div class="metric-item">
+                                        <span class="metric-label">服务端口：</span>
+                                        <span class="metric-value" id="system-port">--</span>
+                                    </div>
+                                    <div class="metric-item">
+                                        <span class="metric-label">当前版本：</span>
+                                        <span class="metric-value" id="system-version">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="status-card-large">
+                                <div class="status-card-header">
+                                    <h3>性能指标</h3>
+                                    <button class="btn-icon" onclick="window.modernTTSApp.refreshSystemMetrics()" title="刷新">
+                                        <span class="material-symbols-outlined">refresh</span>
+                                    </button>
+                                </div>
+                                <div class="status-card-body">
+                                    <div class="metric-item">
+                                        <span class="metric-label">CPU 使用率：</span>
+                                        <span class="metric-value" id="cpu-usage">--</span>
+                                    </div>
+                                    <div class="metric-item">
+                                        <span class="metric-label">内存使用：</span>
+                                        <span class="metric-value" id="memory-usage">--</span>
+                                    </div>
+                                    <div class="metric-item">
+                                        <span class="metric-label">磁盘使用：</span>
+                                        <span class="metric-value" id="disk-usage">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 服务状态 -->
+                        <div class="services-grid">
+                            <div class="service-card">
+                                <div class="service-header">
+                                    <span class="material-symbols-outlined">psychology</span>
+                                    <h4>LLM 分析服务</h4>
+                                </div>
+                                <div class="service-status">
+                                    <span class="status-dot" id="llm-service-status"></span>
+                                    <span class="status-text" id="llm-service-text">检测中...</span>
+                                </div>
+                                <div class="service-metrics">
+                                    <div class="metric-small">
+                                        <span>请求数：</span>
+                                        <span id="llm-requests">--</span>
+                                    </div>
+                                    <div class="metric-small">
+                                        <span>平均响应：</span>
+                                        <span id="llm-response-time">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="service-card">
+                                <div class="service-header">
+                                    <span class="material-symbols-outlined">record_voice_over</span>
+                                    <h4>TTS 合成服务</h4>
+                                </div>
+                                <div class="service-status">
+                                    <span class="status-dot" id="tts-service-status"></span>
+                                    <span class="status-text" id="tts-service-text">检测中...</span>
+                                </div>
+                                <div class="service-metrics">
+                                    <div class="metric-small">
+                                        <span>合成次数：</span>
+                                        <span id="tts-requests">--</span>
+                                    </div>
+                                    <div class="metric-small">
+                                        <span>平均时长：</span>
+                                        <span id="tts-duration">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="service-card">
+                                <div class="service-header">
+                                    <span class="material-symbols-outlined">storage</span>
+                                    <h4>模型管理服务</h4>
+                                </div>
+                                <div class="service-status">
+                                    <span class="status-dot online" id="model-service-status"></span>
+                                    <span class="status-text" id="model-service-text">运行中</span>
+                                </div>
+                                <div class="service-metrics">
+                                    <div class="metric-small">
+                                        <span>已加载：</span>
+                                        <span id="loaded-models">--</span>
+                                    </div>
+                                    <div class="metric-small">
+                                        <span>总模型：</span>
+                                        <span id="total-models-count">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 实时日志 -->
+                        <div class="logs-section">
+                            <div class="logs-header">
+                                <h3>实时日志</h3>
+                                <div class="logs-controls">
+                                    <select id="log-level-filter">
+                                        <option value="">全部级别</option>
+                                        <option value="error">错误</option>
+                                        <option value="warning">警告</option>
+                                        <option value="info">信息</option>
+                                        <option value="debug">调试</option>
+                                    </select>
+                                    <button class="btn-secondary" id="clear-logs">
+                                        <span class="material-symbols-outlined">clear_all</span>
+                                        清空
+                                    </button>
+                                    <button class="btn-secondary" id="export-logs">
+                                        <span class="material-symbols-outlined">download</span>
+                                        导出
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="logs-container" id="logs-container">
+                                <!-- 实时日志将通过JavaScript动态加载 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="view" id="settings-view">
+                <div class="view-header">
+                    <h1 class="view-title">系统设置</h1>
+                    <p class="view-subtitle">配置系统参数和选项</p>
+                </div>
+                
+                <div class="view-content">
+                    <div class="settings-container">
+                        <!-- 设置导航 -->
+                        <div class="settings-nav">
+                            <button class="settings-tab active" data-tab="general">
+                                <span class="material-symbols-outlined">settings</span>
+                                常规设置
+                            </button>
+                            <button class="settings-tab" data-tab="tts">
+                                <span class="material-symbols-outlined">record_voice_over</span>
+                                TTS 配置
+                            </button>
+                            <button class="settings-tab" data-tab="llm">
+                                <span class="material-symbols-outlined">psychology</span>
+                                LLM 配置
+                            </button>
+                            <button class="settings-tab" data-tab="advanced">
+                                <span class="material-symbols-outlined">tune</span>
+                                高级设置
+                            </button>
+                        </div>
+                        
+                        <!-- 设置内容 -->
+                        <div class="settings-content">
+                            <!-- 常规设置 -->
+                            <div class="settings-panel active" id="general-settings">
+                                <h3>常规设置</h3>
+                                
+                                <div class="setting-group">
+                                    <h4>服务器配置</h4>
+                                    <div class="setting-item">
+                                        <label for="server-port">服务端口</label>
+                                        <input type="number" id="server-port" value="" min="1000" max="65535" placeholder="从服务器获取中...">
+                                        <small>修改端口需要重启服务</small>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label for="max-connections">最大连接数</label>
+                                        <input type="number" id="max-connections" value="" min="1" max="1000" placeholder="从配置加载中...">
+                                    </div>
+                                    <div class="setting-item">
+                                        <label for="request-timeout">请求超时 (秒)</label>
+                                        <input type="number" id="request-timeout" value="" min="5" max="300" placeholder="从配置加载中...">
+                                    </div>
+                                </div>
+                                
+                                <div class="setting-group">
+                                    <h4>日志配置</h4>
+                                    <div class="setting-item">
+                                        <label for="log-level">日志级别</label>
+                                        <select id="log-level">
+                                            <option value="debug">调试</option>
+                                            <option value="info" selected>信息</option>
+                                            <option value="warning">警告</option>
+                                            <option value="error">错误</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label for="log-rotation">日志轮转</label>
+                                        <input type="checkbox" id="log-rotation" checked>
+                                        <small>启用自动日志轮转</small>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label for="max-log-size">最大日志文件大小 (MB)</label>
+                                        <input type="number" id="max-log-size" value="" min="1" max="1000" placeholder="从配置加载中...">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- TTS 配置 -->
+                            <div class="settings-panel" id="tts-settings">
+                                <h3>TTS 配置</h3>
+                                
+                                <div class="setting-group">
+                                    <h4>音频设置</h4>
+                                    <div class="setting-item">
+                                        <label for="audio-format">音频格式</label>
+                                        <select id="audio-format">
+                                            <option value="wav" selected>WAV</option>
+                                            <option value="mp3">MP3</option>
+                                            <option value="flac">FLAC</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label for="sample-rate">采样率</label>
+                                        <select id="sample-rate">
+                                            <option value="16000">16 kHz</option>
+                                            <option value="22050">22.05 kHz</option>
+                                            <option value="44100" selected>44.1 kHz</option>
+                                            <option value="48000">48 kHz</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label for="audio-quality">音频质量</label>
+                                        <select id="audio-quality">
+                                            <option value="low">低质量</option>
+                                            <option value="medium" selected>中等质量</option>
+                                            <option value="high">高质量</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="setting-group">
+                                    <h4>性能设置</h4>
+                                    <div class="setting-item">
+                                        <label for="batch-size">批处理大小</label>
+                                        <input type="number" id="batch-size" value="" min="1" max="10" placeholder="从配置加载中...">
+                                    </div>
+                                    <div class="setting-item">
+                                        <label for="use-gpu">启用 GPU 加速</label>
+                                        <input type="checkbox" id="use-gpu" checked>
+                                        <small>需要支持 CUDA 的显卡</small>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label for="cache-size">缓存大小 (MB)</label>
+                                        <input type="number" id="cache-size" value="" min="100" max="2048" placeholder="从配置加载中...">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- LLM 配置 -->
+                            <div class="settings-panel" id="llm-settings">
+                                <h3>LLM 配置</h3>
+                                
+                                <div class="setting-group">
+                                    <h4>API 设置</h4>
+                                    <div class="setting-item">
+                                        <label for="llm-provider">LLM 提供商</label>
+                                        <select id="llm-provider">
+                                            <option value="openai">OpenAI</option>
+                                            <option value="claude">Claude</option>
+                                            <option value="local" selected>本地模型</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label for="api-key">API 密钥</label>
+                                        <input type="password" id="api-key" placeholder="输入 API 密钥">
+                                        <small>密钥将被安全存储</small>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label for="base-url">API 基础 URL</label>
+                                        <input type="url" id="base-url" placeholder="https://api.example.com">
+                                    </div>
+                                </div>
+                                
+                                <div class="setting-group">
+                                    <h4>模型参数</h4>
+                                    <div class="setting-item">
+                                        <label for="model-name">模型名称</label>
+                                        <input type="text" id="model-name" value="" placeholder="从配置加载中...">
+                                    </div>
+                                    <div class="setting-item">
+                                        <label for="temperature">温度</label>
+                                        <input type="range" id="temperature" min="0" max="2" step="0.1" value="">
+                                        <span id="temperature-value">--</span>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label for="max-tokens">最大令牌数</label>
+                                        <input type="number" id="max-tokens" value="" min="100" max="8192" placeholder="从配置加载中...">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 高级设置 -->
+                            <div class="settings-panel" id="advanced-settings">
+                                <h3>高级设置</h3>
+                                
+                                <div class="setting-group">
+                                    <h4>实验性功能</h4>
+                                    <div class="setting-item">
+                                        <label for="enable-experimental">启用实验性功能</label>
+                                        <input type="checkbox" id="enable-experimental">
+                                        <small>可能不稳定的新功能</small>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label for="debug-mode">调试模式</label>
+                                        <input type="checkbox" id="debug-mode">
+                                        <small>显示详细的调试信息</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="setting-group">
+                                    <h4>数据管理</h4>
+                                    <div class="setting-item">
+                                        <label>清理缓存</label>
+                                        <button class="btn-secondary" onclick="window.modernTTSApp.clearCache()">
+                                            <span class="material-symbols-outlined">delete_sweep</span>
+                                            清理缓存
+                                        </button>
+                                        <small>清理所有临时文件和缓存</small>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>重置设置</label>
+                                        <button class="btn-danger" onclick="window.modernTTSApp.resetSettings()">
+                                            <span class="material-symbols-outlined">restart_alt</span>
+                                            恢复默认设置
+                                        </button>
+                                        <small>将所有设置恢复到默认值</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 保存按钮 -->
+                        <div class="settings-actions">
+                            <button class="btn-secondary" onclick="window.modernTTSApp.resetCurrentSettings()">
+                                重置当前标签
+                            </button>
+                            <button class="btn-primary" onclick="window.modernTTSApp.saveSettings()">
+                                <span class="material-symbols-outlined">save</span>
+                                保存设置
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- 通知容器 -->
+    <div id="notification-container"></div>
+    
+    <!-- JavaScript 文件 -->
+    <script src="js/api.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/modern-app.js"></script>
+</body>
+</html> 

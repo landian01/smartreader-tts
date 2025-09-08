@@ -1,0 +1,252 @@
+{
+  "summary": {
+    "total_python_files": 134,
+    "total_code_size": 1120149,
+    "suspicious_modules": 2,
+    "files_with_unused_imports": 18
+  },
+  "module_dependencies": {
+    "TTS_infer_pack": {
+      "imported_by": [
+        ".\\quick_fix_test.py",
+        ".\\test_tools_manager.py",
+        ".\\simple_test.py",
+        ".\\analyze_tools_usage.py",
+        ".\\comprehensive_test.py",
+        ".\\analyze_tools_usage.py",
+        ".\\test_tools_manager.py",
+        ".\\TTS_infer_pack\\TTS.py",
+        ".\\TTS_infer_pack\\TextPreprocessor.py",
+        ".\\TTS_infer_pack\\TTS.py"
+      ],
+      "imports": [],
+      "file_count": 4,
+      "total_size": 83480
+    },
+    "AR": {
+      "imported_by": [
+        ".\\inference_webui.py",
+        ".\\test_tools_manager.py",
+        ".\\TTS_infer_pack\\TTS.py",
+        ".\\AR\\data\\data_module.py",
+        ".\\AR\\data\\data_module.py",
+        ".\\AR\\models\\t2s_lightning_module.py",
+        ".\\AR\\models\\t2s_lightning_module.py",
+        ".\\AR\\models\\t2s_lightning_module_onnx.py",
+        ".\\AR\\models\\t2s_lightning_module.py",
+        ".\\AR\\models\\t2s_lightning_module_onnx.py",
+        ".\\AR\\models\\t2s_lightning_module_onnx.py",
+        ".\\AR\\models\\t2s_model.py",
+        ".\\AR\\models\\t2s_model.py",
+        ".\\AR\\models\\t2s_model.py",
+        ".\\AR\\models\\t2s_model_onnx.py",
+        ".\\AR\\models\\t2s_model_onnx.py",
+        ".\\AR\\modules\\activation.py",
+        ".\\AR\\modules\\activation_onnx.py",
+        ".\\AR\\modules\\transformer.py",
+        ".\\AR\\modules\\transformer.py",
+        ".\\AR\\modules\\transformer_onnx.py",
+        ".\\AR\\modules\\transformer_onnx.py",
+        ".\\AR\\text_processing\\phonemizer.py"
+      ],
+      "imports": [],
+      "file_count": 29,
+      "total_size": 207593
+    },
+    "BigVGAN": {
+      "imported_by": [
+        ".\\inference_webui.py",
+        ".\\test_tools_manager.py",
+        ".\\TTS_infer_pack\\TTS.py"
+      ],
+      "imports": [],
+      "file_count": 20,
+      "total_size": 124099
+    },
+    "feature_extractor": {
+      "imported_by": [
+        ".\\inference_webui.py",
+        ".\\test_tools_manager.py",
+        ".\\TTS_infer_pack\\TTS.py"
+      ],
+      "imports": [],
+      "file_count": 3,
+      "total_size": 4244
+    },
+    "text": {
+      "imported_by": [
+        ".\\inference_webui.py",
+        ".\\TTS_infer_pack\\TextPreprocessor.py",
+        ".\\comprehensive_test.py",
+        ".\\download.py",
+        ".\\text\\chinese2.py",
+        ".\\inference_webui.py",
+        ".\\TTS_infer_pack\\TextPreprocessor.py",
+        ".\\text\\cleaner.py",
+        ".\\TTS_infer_pack\\TextPreprocessor.py",
+        ".\\module\\data_utils.py",
+        ".\\text\\cantonese.py",
+        ".\\text\\__init__.py",
+        ".\\module\\models.py",
+        ".\\module\\models_onnx.py",
+        ".\\inference_webui.py",
+        ".\\AR\\data\\dataset.py",
+        ".\\module\\models.py",
+        ".\\AR\\modules\\optim.py",
+        ".\\AR\\text_processing\\phonemizer.py",
+        ".\\text\\japanese.py",
+        ".\\text\\chinese2.py",
+        ".\\text\\chinese.py",
+        ".\\text\\english.py",
+        ".\\text\\cantonese.py",
+        ".\\text\\cantonese.py",
+        ".\\text\\chinese2.py",
+        ".\\text\\chinese.py",
+        ".\\text\\zh_normalization\\__init__.py",
+        ".\\text\\chinese2.py",
+        ".\\text\\chinese.py",
+        ".\\text\\english.py",
+        ".\\text\\korean.py",
+        ".\\text\\english.py",
+        ".\\text\\g2pw\\__init__.py",
+        ".\\TTS_infer_pack\\TextPreprocessor.py",
+        ".\\TTS_infer_pack\\TTS.py"
+      ],
+      "imports": [],
+      "file_count": 28,
+      "total_size": 173653
+    },
+    "module": {
+      "imported_by": [
+        ".\\inference_webui.py",
+        ".\\inference_webui.py",
+        ".\\test_tools_manager.py",
+        ".\\TTS_infer_pack\\TTS.py",
+        ".\\module\\data_utils.py",
+        ".\\inference_webui.py",
+        ".\\TTS_infer_pack\\TTS.py",
+        ".\\AR\\models\\t2s_lightning_module.py",
+        ".\\AR\\models\\t2s_lightning_module_onnx.py",
+        ".\\AR\\models\\t2s_lightning_module.py",
+        ".\\AR\\models\\t2s_lightning_module_onnx.py",
+        ".\\AR\\models\\t2s_model.py",
+        ".\\AR\\models\\t2s_model.py",
+        ".\\AR\\models\\t2s_model_onnx.py",
+        ".\\AR\\models\\t2s_model_onnx.py",
+        ".\\AR\\modules\\activation_onnx.py",
+        ".\\AR\\modules\\activation.py",
+        ".\\AR\\modules\\activation.py",
+        ".\\AR\\modules\\activation_onnx.py",
+        ".\\AR\\modules\\transformer.py",
+        ".\\AR\\modules\\transformer.py",
+        ".\\AR\\modules\\transformer_onnx.py",
+        ".\\AR\\modules\\transformer_onnx.py",
+        ".\\f5_tts\\model\\backbones\\dit.py",
+        ".\\f5_tts\\model\\backbones\\dit.py",
+        ".\\module\\modules.py",
+        ".\\module\\models.py",
+        ".\\module\\models_onnx.py",
+        ".\\f5_tts\\model\\backbones\\unett.py",
+        ".\\f5_tts\\model\\backbones\\mmdit.py",
+        ".\\module\\attentions.py",
+        ".\\module\\attentions_onnx.py",
+        ".\\module\\models.py",
+        ".\\module\\models_onnx.py",
+        ".\\module\\modules.py",
+        ".\\module\\attentions.py",
+        ".\\module\\models.py",
+        ".\\module\\models.py",
+        ".\\module\\models_onnx.py",
+        ".\\module\\modules.py",
+        ".\\module\\mrte_model.py",
+        ".\\module\\quantize.py",
+        ".\\TTS_infer_pack\\TTS.py"
+      ],
+      "imports": [],
+      "file_count": 14,
+      "total_size": 240444
+    },
+    "tools": {
+      "imported_by": [
+        ".\\analyze_tools_usage.py",
+        ".\\test_tools_manager.py",
+        ".\\simple_test.py",
+        ".\\comprehensive_test.py",
+        ".\\TTS_infer_pack\\TextPreprocessor.py",
+        ".\\inference_cli.py",
+        ".\\inference_gui.py",
+        ".\\TTS_infer_pack\\TTS.py",
+        ".\\process_ckpt.py",
+        ".\\inference_webui.py",
+        ".\\tools\\my_utils.py",
+        ".\\inference_webui.py",
+        ".\\inference_webui.py",
+        ".\\TTS_infer_pack\\TTS.py",
+        ".\\AR\\data\\bucket_sampler.py",
+        ".\\AR\\text_processing\\phonemizer.py",
+        ".\\BigVGAN\\train.py",
+        ".\\BigVGAN\\loss.py",
+        ".\\AR\\modules\\transformer.py",
+        ".\\AR\\modules\\transformer_onnx.py",
+        ".\\module\\data_utils.py",
+        ".\\TTS_infer_pack\\TTS.py"
+      ],
+      "imports": [],
+      "file_count": 10,
+      "total_size": 40802
+    },
+    "eres2net": {
+      "imported_by": [],
+      "imports": [],
+      "file_count": 6,
+      "total_size": 73240
+    },
+    "f5_tts": {
+      "imported_by": [
+        ".\\f5_tts\\model\\backbones\\unett.py",
+        ".\\f5_tts\\model\\backbones\\mmdit.py",
+        ".\\module\\models.py",
+        ".\\module\\models_onnx.py"
+      ],
+      "imports": [],
+      "file_count": 5,
+      "total_size": 40155
+    },
+    "configs": {
+      "imported_by": [],
+      "imports": [],
+      "file_count": 0,
+      "total_size": 0
+    }
+  },
+  "suspicious_modules": [
+    [
+      "eres2net",
+      "很少被导入(0次)但体积较大(73240字节)"
+    ],
+    [
+      "eres2net",
+      "从未被导入但包含6个文件"
+    ]
+  ],
+  "unused_imports_sample": {
+    "quick_fix_test.py": [
+      "import os"
+    ],
+    "simple_test.py": [
+      "import os"
+    ],
+    "AR\\modules\\patched_mha_with_cache_onnx.py": [
+      "from torch.nn.functional import *"
+    ],
+    "BigVGAN\\inference.py": [
+      "from __future__ import absolute_import, division, print_function, unicode_literals"
+    ],
+    "BigVGAN\\inference_e2e.py": [
+      "from __future__ import absolute_import, division, print_function, unicode_literals"
+    ]
+  },
+  "optimization_recommendations": [
+    "清理未使用的导入语句，发现 18 个文件包含未使用导入"
+  ]
+}

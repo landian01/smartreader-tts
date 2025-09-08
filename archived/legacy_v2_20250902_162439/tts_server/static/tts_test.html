@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能化小说TTS服务器 - TTS测试</title>
+    <link rel="stylesheet" href="solarium.css">
+    <link rel="stylesheet" href="css/notifications.css">
+    <link rel="stylesheet" href="css/context_viewer.css">
+    <style>
+        .tts-container {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .tts-controls {
+            flex: 1;
+            background: var(--sol-card-bg);
+            border-radius: var(--sol-card-radius);
+            box-shadow: var(--sol-card-shadow);
+            padding: 24px;
+        }
+        
+        .tts-output {
+            flex: 1;
+            background: var(--sol-card-bg);
+            border-radius: var(--sol-card-radius);
+            box-shadow: var(--sol-card-shadow);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--sol-text-main);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--sol-border);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: var(--sol-font);
+            transition: border-color 0.2s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--sol-primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--sol-border);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: var(--sol-font);
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 16px;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: var(--sol-primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .range-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: #e1e5e9;
+            outline: none;
+        }
+        
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--sol-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        
+        .range-value {
+            min-width: 40px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .audio-player {
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        .waveform {
+            width: 100%;
+            height: 120px;
+            margin-top: 20px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 12px;
+        }
+        
+        .audio-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            align-items: center;
+        }
+        
+        .audio-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: var(--sol-primary);
+            color: white;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+        
+        .audio-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .audio-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .audio-time {
+            font-size: 14px;
+            color: var(--sol-text-light);
+            margin-left: auto;
+        }
+        
+        .audio-progress {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #e1e5e9;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .audio-progress-bar {
+            height: 100%;
+            border-radius: 3px;
+            background: var(--sol-primary);
+            width: 0;
+        }
+        
+        .emotion-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .emotion-chip {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            color: var(--sol-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .emotion-chip:hover, .emotion-chip.active {
+            background: var(--sol-primary);
+            color: white;
+        }
+        
+        /* 上下文状态样式 */
+        .context-status {
+            margin-top: 30px;
+            border: 1px solid var(--sol-border);
+            border-radius: 12px;
+            padding: 16px;
+            background-color: rgba(248, 249, 250, 0.5);
+        }
+        
+        .context-status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .context-status-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        
+        .context-status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #adb5bd;
+        }
+        
+        .context-status-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .session-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--sol-border);
+        }
+        
+        .session-selector {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--sol-border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .context-segments-mini {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 8px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--sol-border);
+        }
+        
+        .context-segment-mini {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            position: relative;
+        }
+        
+        .context-segment-mini.dialogue {
+            background-color: rgba(76, 110, 245, 0.1);
+            border-left: 3px solid #4C6EF5;
+        }
+        
+        .context-segment-mini.narration {
+            background-color: rgba(18, 184, 134, 0.1);
+            border-left: 3px solid #12B886;
+        }
+        
+        @media (max-width: 768px) {
+            .tts-container {
+                flex-direction: column;
+            }
+            
+            .context-status-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .session-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .session-selector {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sol-container">
+        <div class="sol-header">
+            <h1 class="sol-title">智能化小说TTS服务器</h1>
+            <p class="sol-subtitle">文本转语音测试工具</p>
+            
+            <div class="main-nav">
+                <a href="index.html">模型管理</a>
+                <a href="tts_test.html" class="active">TTS测试</a>
+                <a href="context.html">上下文管理</a>
+                <a href="settings.html">系统设置</a>
+            </div>
+        </div>
+        
+        <div class="tts-container">
+            <div class="tts-controls">
+                <div class="form-group">
+                    <label class="form-label">输入文本</label>
+                    <textarea class="form-control" id="input-text" placeholder="请输入要合成的文本..."></textarea>
+                </div>
+                <button class="sol-btn" id="generate-btn">生成语音</button>
+                <button class="sol-btn" id="tts-dryrun-btn" style="margin-left:10px;background:#f5a623;">全链路dryrun</button>
+                <button class="sol-btn" id="segmented-dryrun-btn" style="margin-left:10px;background:#4caf50;">分段朗读dryrun</button>
+                <button class="sol-btn" id="view-context-btn" style="margin-left:10px;background:#1890ff;">查看当前上下文</button>
+                <div id="segmented-dryrun-controls" style="margin-top:10px;display:none;">
+                    <button id="segmented-pause-btn">暂停</button>
+                    <button id="segmented-resume-btn">继续</button>
+                    <button id="segmented-reset-btn">重置</button>
+                    <span id="segmented-status" style="margin-left:10px;color:#888;"></span>
+                </div>
+            </div>
+            
+            <div class="tts-output">
+                <h3>语音输出</h3>
+                <div class="waveform" id="waveform"></div>
+                
+                <div class="audio-controls">
+                    <button class="audio-btn" id="play-btn" disabled>▶</button>
+                    <div class="audio-progress" id="audio-progress">
+                        <div class="audio-progress-bar" id="audio-progress-bar"></div>
+                    </div>
+                    <span class="audio-time" id="audio-time">00:00 / 00:00</span>
+                </div>
+                
+                <div class="history-container">
+                    <h4 class="history-title">历史记录</h4>
+                    <div id="history-list">
+                        <!-- 历史记录将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+                <div style="margin-bottom:8px;">
+                    <button id="expand-all-btn" style="margin-right:8px;">全部展开</button>
+                    <button id="collapse-all-btn">全部收起</button>
+                </div>
+                <div id="dryrun-result" style="margin-top:10px;max-height:500px;overflow:auto;background:#f8f8f8;border-radius:8px;padding:12px;font-size:14px;display:none;"></div>
+                
+                <!-- 新增上下文状态显示 -->
+                <div class="context-status" id="context-status-panel">
+                  <div class="context-status-header">
+                    <div class="context-status-title">
+                      <div class="context-status-indicator" id="context-indicator"></div>
+                      <span>上下文状态</span>
+                    </div>
+                    <div class="context-status-actions">
+                      <button id="refresh-context-btn" class="sol-button sol-button-small">刷新</button>
+                      <button id="clear-context-btn" class="sol-button sol-button-small sol-button-danger">清除</button>
+                      <a href="context.html" class="sol-button sol-button-small">详细查看</a>
+                    </div>
+                  </div>
+                  
+                  <div class="session-info">
+                    <label for="session-selector">会话:</label>
+                    <select id="session-selector" class="session-selector">
+                      <option value="default">默认会话</option>
+                      <!-- 会话列表将通过JavaScript动态填充 -->
+                    </select>
+                    <button id="create-session-btn" class="sol-button sol-button-small">新建会话</button>
+                  </div>
+                  
+                  <div class="context-segments-mini" id="context-segments-mini">
+                    <div class="context-segment-mini narration">加载上下文中...</div>
+                  </div>
+                </div>
+                
+                <div id="context-info-container" style="margin-top:16px;display:none;">
+                    <h4 style="font-weight:bold;margin-bottom:8px;color:#3a3a3a;">当前上下文状态</h4>
+                    <div id="context-info-content" style="background:#f0f7ff;border-radius:8px;padding:12px;font-size:14px;"></div>
+                </div>
+                <div id="segmented-dryrun-results" style="margin-top:16px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="https://unpkg.com/wavesurfer.js@6/dist/wavesurfer.js"></script>
+    <script>
+        // 全局变量
+        let wavesurfer;
+        let currentAudio = null;
+        let history = [];
+        let segmentedDryrunState = {
+            segments: [],
+            currentIdx: 0,
+            running: false,
+            paused: false,
+            results: [],
+        };
+        
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化波形图
+            initWavesurfer();
+            // 绑定事件
+            bindEvents();
+            // 加载上下文状态
+            loadContextStatus();
+            // 加载会话列表
+            loadSessions();
+        });
+        
+        // 初始化波形图
+        function initWavesurfer() {
+            wavesurfer = WaveSurfer.create({
+                container: '#waveform',
+                waveColor: 'rgba(102, 126, 234, 0.4)',
+                progressColor: 'rgba(102, 126, 234, 0.8)',
+                cursorColor: '#764ba2',
+                barWidth: 2,
+                barRadius: 3,
+                cursorWidth: 1,
+                height: 120,
+                barGap: 2
+            });
+            
+            // 波形图事件
+            wavesurfer.on('ready', function() {
+                document.getElementById('play-btn').disabled = false;
+                updateAudioTime();
+            });
+            
+            wavesurfer.on('finish', function() {
+                document.getElementById('play-btn').innerHTML = '▶';
+            });
+            
+            wavesurfer.on('audioprocess', function() {
+                updateAudioTime();
+            });
+        }
+        
+        // 生成TTS
+        async function generateTTS() {
+            const text = document.getElementById('input-text').value.trim();
+            if (!text) {
+                notifier.warning('输入错误', '请输入要合成的文本');
+                return;
+            }
+            try {
+                notifier.info('处理中', '正在生成语音...');
+                const params = {
+                    text: text,
+                    speed_factor: 1
+                };
+                const audioBlob = await api.generateTTS(params);
+                loadAudio(audioBlob);
+                addToHistory({
+                    text: text,
+                    model: '',
+                    emotion: '',
+                    speed: 1,
+                    timestamp: new Date(),
+                    audioBlob: audioBlob
+                });
+                notifier.success('生成成功', '语音合成完成');
+            } catch (error) {
+                console.error('生成TTS失败:', error);
+                notifier.error('生成失败', error.message || '无法生成语音');
+            }
+        }
+        
+        // 加载音频
+        function loadAudio(blob) {
+            // 释放之前的音频URL
+            if (currentAudio) {
+                URL.revokeObjectURL(currentAudio);
+            }
+            
+            // 创建新的音频URL
+            currentAudio = URL.createObjectURL(blob);
+            
+            // 加载到波形图
+            wavesurfer.load(currentAudio);
+            
+            // 重置播放按钮
+            document.getElementById('play-btn').innerHTML = '▶';
+            document.getElementById('play-btn').disabled = true;
+        }
+        
+        // 更新音频时间显示
+        function updateAudioTime() {
+            const currentTime = formatTime(wavesurfer.getCurrentTime());
+            const duration = formatTime(wavesurfer.getDuration());
+            document.getElementById('audio-time').textContent = `${currentTime} / ${duration}`;
+            
+            // 更新进度条
+            const progress = wavesurfer.getCurrentTime() / wavesurfer.getDuration() * 100;
+            document.getElementById('audio-progress-bar').style.width = `${progress}%`;
+        }
+        
+        // 格式化时间
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '00:00';
+            
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = Math.floor(seconds % 60);
+            
+            return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+        
+        // 添加到历史记录
+        function addToHistory(item) {
+            // 限制历史记录数量
+            if (history.length >= 10) {
+                history.pop();
+            }
+            
+            // 添加到历史记录开头
+            history.unshift(item);
+            
+            // 更新历史记录显示
+            updateHistoryList();
+        }
+        
+        // 更新历史记录列表
+        function updateHistoryList() {
+            const container = document.getElementById('history-list');
+            container.innerHTML = '';
+            
+            if (history.length === 0) {
+                container.innerHTML = '<div class="empty-message">暂无历史记录</div>';
+                return;
+            }
+            
+            // 添加历史记录项
+            history.forEach((item, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <div class="history-text">${item.text}</div>
+                    <div class="history-meta">
+                        <span>速度: ${item.speed}x</span>
+                        <span>${formatDate(item.timestamp)}</span>
+                    </div>
+                `;
+                
+                // 点击加载历史记录
+                historyItem.addEventListener('click', function() {
+                    loadAudio(item.audioBlob);
+                });
+                
+                container.appendChild(historyItem);
+            });
+        }
+        
+        // 格式化日期
+        function formatDate(date) {
+            return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}:${date.getSeconds().toString().padStart(2, '0')}`;
+        }
+        
+        // 绑定事件
+        function bindEvents() {
+            // 生成按钮
+            document.getElementById('generate-btn').addEventListener('click', generateTTS);
+            
+            // 播放按钮
+            document.getElementById('play-btn').addEventListener('click', function() {
+                if (wavesurfer.isPlaying()) {
+                    wavesurfer.pause();
+                    this.innerHTML = '▶';
+                } else {
+                    wavesurfer.play();
+                    this.innerHTML = '⏸';
+                }
+            });
+            
+            // 进度条点击
+            document.getElementById('audio-progress').addEventListener('click', function(e) {
+                const percent = e.offsetX / this.offsetWidth;
+                wavesurfer.seekTo(percent);
+            });
+            
+            // 添加上下文管理相关的事件绑定
+            document.getElementById('refresh-context-btn').addEventListener('click', loadContextStatus);
+            document.getElementById('clear-context-btn').addEventListener('click', clearContext);
+            document.getElementById('create-session-btn').addEventListener('click', createNewSession);
+            document.getElementById('session-selector').addEventListener('change', switchSession);
+            
+            // DryRun按钮
+            document.getElementById('tts-dryrun-btn').addEventListener('click', async function() {
+                await performDryRun();
+            });
+            
+            // 分段朗读DryRun
+            document.getElementById('segmented-dryrun-btn').addEventListener('click', startSegmentedDryRun);
+            document.getElementById('segmented-pause-btn').addEventListener('click', pauseSegmentedDryRun);
+            document.getElementById('segmented-resume-btn').addEventListener('click', resumeSegmentedDryRun);
+            document.getElementById('segmented-reset-btn').addEventListener('click', resetSegmentedDryRun);
+            
+            // 查看上下文按钮
+            document.getElementById('view-context-btn').addEventListener('click', viewCurrentContext);
+            
+            // 折叠/展开按钮
+            document.getElementById('expand-all-btn').addEventListener('click', expandAllDryRunResults);
+            document.getElementById('collapse-all-btn').addEventListener('click', collapseAllDryRunResults);
+        }
+        
+        // 绑定全部展开/收起按钮
+        function bindExpandCollapseBtns() {
+            const expandBtn = document.getElementById('expand-all-btn');
+            const collapseBtn = document.getElementById('collapse-all-btn');
+            if (expandBtn) {
+                expandBtn.onclick = function() {
+                    document.querySelectorAll('#dryrun-result details').forEach(d => d.open = true);
+                };
+            }
+            if (collapseBtn) {
+                collapseBtn.onclick = function() {
+                    document.querySelectorAll('#dryrun-result details').forEach(d => d.open = false);
+                };
+            }
+        }
+        
+        // HTML转义，防止XSS
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, function (c) {
+                return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c];
+            });
+        }
+        
+        // 渲染dryrun结果，支持分段折叠、详细信息展示、日志卡片化
+        function renderDryrunResult(result) {
+            if (!result) return '<span style="color:red;">无dryrun结果</span>';
+            let html = '';
+            html += `<div style='font-weight:bold;margin-bottom:8px;'>原始输入：</div><div style='margin-bottom:12px;background:#fffbe6;padding:8px;border-radius:6px;'>${escapeHtml(result.raw_input || '')}</div>`;
+            if (Array.isArray(result.segments)) {
+                html += `<div style='font-weight:bold;margin-bottom:6px;'>分段解析：</div>`;
+                result.segments.forEach((seg, idx) => {
+                    html += `<details style='margin-bottom:8px;background:#fff;padding:8px 12px;border-radius:6px;'>`;
+                    html += `<summary style='cursor:pointer;font-weight:500;'><span style='color:#764ba2;'>[${idx+1}]</span> <b>${escapeHtml(seg.type||'')}</b> <span style='color:#888;'>${escapeHtml(seg.speaker||'')}</span>：${escapeHtml(seg.text).slice(0, 40)}${seg.text.length>40?'...':''}</summary>`;
+                    html += `<div style='margin:6px 0 0 0;'>`;
+                    html += `<div><b>说话人:</b> ${escapeHtml(seg.speaker||'')}</div>`;
+                    html += `<div><b>情感:</b> ${escapeHtml(seg.emotion||'')}</div>`;
+                    html += `<div><b>类型:</b> ${escapeHtml(seg.type||'')}</div>`;
+                    html += `<div><b>模型选择:</b><pre style='background:#f6f8fa;padding:6px;border-radius:4px;'>${escapeHtml(JSON.stringify(seg.model_selection, null, 2))}</pre></div>`;
+                    html += `<div><b>推理参数:</b><pre style='background:#f6f8fa;padding:6px;border-radius:4px;'>${escapeHtml(JSON.stringify(seg.final_tts_params, null, 2))}</pre></div>`;
+                    html += `</div></details>`;
+                });
+            }
+            
+            // 恢复解析过程日志展示
+            if (result.full_pipeline_log && result.full_pipeline_log.length) {
+                html += `<div style='font-weight:bold;margin:12px 0 6px 0;'>解析过程日志：</div>`;
+                html += `<div style='display:flex;flex-direction:column;gap:8px;'>`;
+                result.full_pipeline_log.forEach((log, idx) => {
+                    html += `<div style='background:#e6f7ff;border-left:4px solid #1890ff;padding:8px 12px;border-radius:6px;'>`;
+                    html += `<div style='font-size:13px;color:#1890ff;font-weight:bold;'>步骤${idx+1}：${escapeHtml(log.type||'')}${log.step?(' - '+escapeHtml(log.step)) : ''}</div>`;
+                    html += `<div style='margin-top:4px;white-space:pre-wrap;word-break:break-all;color:#333;'>${escapeHtml(typeof log==='string'?log:JSON.stringify(log, null, 2))}</div>`;
+                    html += `</div>`;
+                });
+                html += `</div>`;
+            }
+            
+            // 恢复分析统计展示
+            if (result.analysis_stats) {
+                html += `<div style='font-weight:bold;margin:12px 0 6px 0;'>分析统计：</div>`;
+                html += `<pre style='background:#f6f8fa;padding:8px;border-radius:6px;max-height:120px;overflow:auto;'>${escapeHtml(JSON.stringify(result.analysis_stats, null, 2))}</pre>`;
+            }
+            
+            // 渲染上下文信息
+            if (result.context_info) {
+                renderContextInfo(result.context_info);
+            }
+            
+            return html;
+        }
+        
+        // 查看当前上下文
+        async function viewCurrentContext() {
+            try {
+                notifier.info('获取中', '正在获取当前上下文信息...');
+                const contextInfo = await api.getContextInfo(10);
+                
+                // 清空之前的dryrun结果区域，使用上下文区域
+                const dryrunDiv = document.getElementById('dryrun-result');
+                const contextDiv = document.getElementById('context-info-container');
+                const contextContent = document.getElementById('context-info-content');
+                
+                dryrunDiv.style.display = 'none';
+                contextDiv.style.display = 'block';
+                
+                // 渲染上下文信息
+                renderContextInfo(contextInfo);
+                
+                notifier.success('获取成功', '已显示当前上下文状态');
+            } catch (error) {
+                console.error('获取上下文信息失败:', error);
+                notifier.error('获取失败', error.message || '无法获取上下文信息');
+            }
+        }
+        
+        // 渲染上下文信息
+        function renderContextInfo(contextInfo) {
+            const contextContent = document.getElementById('context-info-content');
+            
+            if (!contextInfo || !contextInfo.segments || contextInfo.segments.length === 0) {
+                contextContent.innerHTML = '<p>当前没有上下文数据</p>';
+                return;
+            }
+            
+            let html = `
+                <div style="margin-bottom:12px;">
+                    <p><strong>会话ID:</strong> ${contextInfo.session_id || '默认'}</p>
+                    <p><strong>上下文窗口大小:</strong> ${contextInfo.window_size}</p>
+                    <p><strong>片段数量:</strong> ${contextInfo.segments.length}</p>
+                </div>
+                <div style="font-weight:bold;margin-bottom:8px;">上下文片段:</div>
+            `;
+            
+            // 按时间排序，最新的在底部
+            const sortedSegments = [...contextInfo.segments].reverse();
+            
+            sortedSegments.forEach((segment, index) => {
+                const segmentTypeClass = getSegmentTypeClass(segment.segment_type);
+                const typeName = formatSegmentType(segment.segment_type);
+                const timestamp = segment.timestamp 
+                    ? new Date(segment.timestamp).toLocaleString() 
+                    : '未知时间';
+                
+                html += `
+                    <div style="margin-bottom:12px;padding:10px;border-radius:6px;background:#fff;border-left:4px solid ${getSegmentColor(segment.segment_type)};">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                            <span style="font-weight:bold;">${typeName}</span>
+                            <span style="font-size:0.85em;color:#666;">${timestamp}</span>
+                        </div>
+                        <div style="margin-bottom:6px;white-space:pre-wrap;">${segment.text}</div>
+                        <div style="display:flex;gap:12px;font-size:0.85em;color:#666;">
+                            ${segment.speaker ? `<span>说话者: ${segment.speaker}</span>` : ''}
+                            ${segment.emotion ? `<span>情感: ${segment.emotion}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            contextContent.innerHTML = html;
+        }
+        
+        // 获取片段类型对应的颜色
+        function getSegmentColor(segmentType) {
+            const colorMap = {
+                'DIALOGUE': '#4C6EF5',
+                'NARRATION': '#12B886',
+                'MONOLOGUE': '#7950F2',
+                'ACTION': '#FD7E14',
+                'ENVIRONMENT': '#1098AD'
+            };
+            return colorMap[segmentType] || '#ADB5BD';
+        }
+        
+        // 执行DryRun
+        async function performDryRun() {
+            const text = document.getElementById('input-text').value.trim();
+            const dryrunDiv = document.getElementById('dryrun-result');
+            const contextDiv = document.getElementById('context-info-container');
+            
+            dryrunDiv.style.display = 'none';
+            contextDiv.style.display = 'none';
+            dryrunDiv.innerHTML = '';
+            
+            if (!text) {
+                notifier.warning('输入错误', '请输入要合成的文本');
+                return;
+            }
+            
+            try {
+                notifier.info('DryRun中', '正在进行全链路dryrun测试...');
+                const params = {
+                    text: text,
+                    speed_factor: 1
+                };
+                const result = await api.ttsDryrun(params);
+                dryrunDiv.style.display = 'block';
+                dryrunDiv.innerHTML = renderDryrunResult(result);
+                bindExpandCollapseBtns();
+                notifier.success('DryRun成功', '全链路dryrun完成');
+                
+                // 刷新上下文状态
+                loadContextStatus();
+            } catch (error) {
+                dryrunDiv.style.display = 'block';
+                dryrunDiv.innerHTML = `<span style='color:red;'>DryRun失败: ${error.message}</span>`;
+                notifier.error('DryRun失败', error.message || 'DryRun接口调用失败');
+            }
+        }
+        
+        // 启动分段朗读DryRun
+        function startSegmentedDryRun() {
+            // 这里假设实现了分段朗读的逻辑
+            const text = document.getElementById('input-text').value.trim();
+            if (!text) {
+                notifier.warning('输入错误', '请输入要朗读的文本');
+                return;
+            }
+            
+            document.getElementById('segmented-dryrun-controls').style.display = 'block';
+            document.getElementById('segmented-status').textContent = '准备中...';
+            
+            // 在这里实现分段朗读的逻辑
+            // ...
+            
+            // 完成后刷新上下文状态
+            loadContextStatus();
+        }
+        
+        // 暂停分段朗读
+        function pauseSegmentedDryRun() {
+            // 实现暂停逻辑
+            document.getElementById('segmented-status').textContent = '已暂停';
+        }
+        
+        // 恢复分段朗读
+        function resumeSegmentedDryRun() {
+            // 实现恢复逻辑
+            document.getElementById('segmented-status').textContent = '继续朗读中...';
+        }
+        
+        // 重置分段朗读
+        function resetSegmentedDryRun() {
+            // 实现重置逻辑
+            document.getElementById('segmented-dryrun-controls').style.display = 'none';
+            document.getElementById('segmented-status').textContent = '';
+        }
+        
+        // 展开所有DryRun结果
+        function expandAllDryRunResults() {
+            const details = document.querySelectorAll('#dryrun-result details');
+            details.forEach(detail => {
+                detail.open = true;
+            });
+        }
+        
+        // 折叠所有DryRun结果
+        function collapseAllDryRunResults() {
+            const details = document.querySelectorAll('#dryrun-result details');
+            details.forEach(detail => {
+                detail.open = false;
+            });
+        }
+        
+        // 加载上下文状态
+        async function loadContextStatus() {
+            try {
+                const contextData = await api.getContextInfo(5); // 只获取最近5条记录
+                updateContextStatus(contextData);
+            } catch (error) {
+                console.error('加载上下文状态失败:', error);
+                document.getElementById('context-segments-mini').innerHTML = `
+                    <div class="context-segment-mini narration">加载失败: ${error.message}</div>
+                `;
+            }
+        }
+        
+        // 更新上下文状态显示
+        function updateContextStatus(contextData) {
+            const segmentsContainer = document.getElementById('context-segments-mini');
+            const indicator = document.getElementById('context-indicator');
+            
+            if (!contextData || !contextData.segments || contextData.segments.length === 0) {
+                segmentsContainer.innerHTML = `
+                    <div class="context-segment-mini narration">当前没有上下文数据</div>
+                `;
+                indicator.style.background = '#adb5bd'; // 灰色表示无上下文
+                return;
+            }
+            
+            // 设置指示器颜色
+            indicator.style.background = '#12B886'; // 绿色表示有上下文
+            
+            // 清空容器
+            segmentsContainer.innerHTML = '';
+            
+            // 显示最近的5条记录，最新的在最后
+            const recentSegments = [...contextData.segments].slice(-5).reverse();
+            
+            recentSegments.forEach(segment => {
+                const segmentTypeClass = getSegmentTypeClass(segment.segment_type);
+                const text = segment.text.length > 20 ? segment.text.substring(0, 20) + '...' : segment.text;
+                
+                const segmentElement = document.createElement('div');
+                segmentElement.className = `context-segment-mini ${segmentTypeClass}`;
+                segmentElement.textContent = text;
+                segmentElement.title = `${formatSegmentType(segment.segment_type)}: ${segment.text}`;
+                
+                segmentsContainer.appendChild(segmentElement);
+            });
+        }
+        
+        // 获取片段类型对应的CSS类名
+        function getSegmentTypeClass(segmentType) {
+            switch (segmentType) {
+                case 'DIALOGUE':
+                    return 'dialogue';
+                case 'NARRATION':
+                    return 'narration';
+                default:
+                    return '';
+            }
+        }
+        
+        // 格式化片段类型名称
+        function formatSegmentType(segmentType) {
+            const typeMap = {
+                'DIALOGUE': '对话',
+                'NARRATION': '旁白',
+                'MONOLOGUE': '独白',
+                'ACTION': '动作',
+                'ENVIRONMENT': '环境'
+            };
+            return typeMap[segmentType] || segmentType;
+        }
+        
+        // 加载会话列表
+        async function loadSessions() {
+            try {
+                const sessions = await api.getSessions();
+                const sessionSelector = document.getElementById('session-selector');
+                
+                // 清空当前选项，保留默认选项
+                const defaultOption = sessionSelector.options[0];
+                sessionSelector.innerHTML = '';
+                sessionSelector.appendChild(defaultOption);
+                
+                // 添加会话选项
+                sessions.forEach(session => {
+                    const option = document.createElement('option');
+                    option.value = session.id;
+                    option.textContent = session.name || session.id;
+                    if (session.is_current) {
+                        option.selected = true;
+                    }
+                    sessionSelector.appendChild(option);
+                });
+            } catch (error) {
+                console.error('加载会话列表失败:', error);
+            }
+        }
+        
+        // 创建新会话
+        async function createNewSession() {
+            const sessionName = prompt('请输入新会话的名称:');
+            if (sessionName) {
+                try {
+                    await api.createSession(sessionName);
+                    notifier.success('创建成功', `创建会话 "${sessionName}" 成功`);
+                    // 刷新会话列表
+                    loadSessions();
+                } catch (error) {
+                    console.error('创建会话失败:', error);
+                    notifier.error('创建失败', error.message || '无法创建新会话');
+                }
+            }
+        }
+        
+        // 切换会话
+        async function switchSession() {
+            const sessionId = document.getElementById('session-selector').value;
+            try {
+                await api.switchSession(sessionId);
+                notifier.success('切换成功', `切换到会话 "${sessionId}" 成功`);
+                // 重新加载上下文数据
+                loadContextStatus();
+            } catch (error) {
+                console.error('切换会话失败:', error);
+                notifier.error('切换失败', error.message || '无法切换会话');
+            }
+        }
+        
+        // 清除上下文
+        async function clearContext() {
+            if (confirm('确定要清除当前所有上下文吗？这将重置对话历史记录。')) {
+                try {
+                    await api.clearContext();
+                    notifier.success('清除成功', '上下文已清除');
+                    // 重新加载上下文数据
+                    loadContextStatus();
+                } catch (error) {
+                    console.error('清除上下文失败:', error);
+                    notifier.error('清除失败', error.message || '无法清除上下文');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
