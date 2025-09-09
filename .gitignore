@@ -22,6 +22,8 @@ python/
 *.pyc
 *.pyd
 
+g_24kto48k.zip
+
 nul
 __pycache__/
 .DS_Store
