@@ -17,6 +17,15 @@ from .preprocessing_config import (
     load_config_from_file,
     save_config_to_file
 )
+from .rule_analyzer import (
+    RuleAnalyzer,
+    RuleAnalyzerConfig
+)
+from .rule_engine import (
+    RuleEngine,
+    RuleEngineConfig,
+    RuleMatch
+)
 
 __all__ = [
     'TextPreprocessor',
@@ -27,5 +36,10 @@ __all__ = [
     'PreprocessingConfigManager',
     'create_default_config',
     'load_config_from_file',
-    'save_config_to_file'
+    'save_config_to_file',
+    'RuleAnalyzer',
+    'RuleAnalyzerConfig',
+    'RuleEngine',
+    'RuleEngineConfig',
+    'RuleMatch'
 ]
