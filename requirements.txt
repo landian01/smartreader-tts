@@ -1,4 +1,5 @@
 accelerate==1.10.1
+watchdog==3.0.0
 aiofiles==24.1.0
 aiohappyeyeballs==2.6.1
 aiohttp==3.12.15
@@ -130,6 +131,17 @@ urllib3==2.5.0
 uvicorn==0.35.0
 websockets==15.0.1
 wheel==0.45.1
+prometheus-client==0.20.0
+# 监控和配置管理依赖
+pydantic-settings==2.6.1
+python-dotenv==1.0.1
+schedule==1.2.2
+# 数据库依赖（可选）
+# redis==5.0.8
+# pymysql==1.1.1
+# psycopg2-binary==2.9.9
+# 邮件依赖（可选）
+# secure-smtplib==0.1.1
 win32_setctime==1.2.0
 x-transformers==2.7.4
 yarl==1.20.1

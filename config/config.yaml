@@ -1,0 +1,209 @@
+# SmartReader API 配置文件
+# SmartReader API Configuration
+
+# 服务器配置
+server:
+  host: "0.0.0.0"
+  port: 8080
+  debug: false
+  reload: true
+  cors_origins: ["*"]
+
+# 分析配置
+analysis:
+  default_analysis_type: "basic"
+  enable_context: true
+  max_text_length: 10000
+  cache_results: true
+  cache_ttl: 3600
+  
+  # 分析器配置
+  analyzers:
+    rule:
+      enabled: true
+      confidence_threshold: 0.7
+    llm:
+      enabled: true
+      model: "gpt-3.5-turbo"
+      max_tokens: 1000
+      temperature: 0.3
+
+# TTS配置
+tts:
+  default_speaker: "旁白"
+  default_speed: 1.0
+  default_emotion: "normal"
+  max_text_length: 5000
+  sample_rate: 22050
+  
+  # 音频格式
+  audio_format: "wav"
+  bit_depth: 16
+  channels: 1
+
+# 模型配置
+models:
+  # 可用的说话人
+  speakers:
+    旁白:
+      description: "默认旁白声音"
+      emotions: ["normal", "calm"]
+      voice_id: "narrator_default"
+      gender: "neutral"
+      age_group: "adult"
+    
+    钟离:
+      description: "钟离角色声音"
+      emotions: ["normal", "calm", "wise"]
+      voice_id: "zhongli_v1"
+      gender: "male"
+      age_group: "adult"
+    
+    胡桃:
+      description: "胡桃角色声音"
+      emotions: ["normal", "happy", "energetic"]
+      voice_id: "hutao_v1"
+      gender: "female"
+      age_group: "young_adult"
+  
+  # 可用的情感
+  emotions:
+    - "normal"
+    - "happy"
+    - "sad"
+    - "angry"
+    - "calm"
+    - "energetic"
+    - "wise"
+    - "mysterious"
+  
+  # 支持的语言
+  languages:
+    - "zh"  # 中文
+    - "en"  # 英文
+
+# 上下文配置
+context:
+  max_contexts: 100
+  max_segments_per_context: 10000
+  max_speakers_per_context: 50
+  auto_cleanup: true
+  cleanup_interval: 3600
+  
+  # 上下文过期配置
+  expiration:
+    enabled: true
+    ttl: 86400  # 24小时
+    check_interval: 3600  # 1小时
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "smartreader.log"
+  max_size: "10MB"
+  backup_count: 5
+  
+  # 不同模块的日志级别
+  loggers:
+    analysis: "INFO"
+    tts: "INFO"
+    context: "INFO"
+    speakers: "INFO"
+    api: "INFO"
+
+# 缓存配置
+cache:
+  type: "memory"  # memory, redis, file
+  ttl: 3600
+  max_size: 1000
+  
+  # Redis配置（如果使用Redis）
+  redis:
+    host: "localhost"
+    port: 6379
+    db: 0
+    password: null
+
+# 数据库配置
+database:
+  type: "sqlite"  # sqlite, mysql, postgresql
+  path: "data/smartreader.db"
+  
+  # MySQL配置（如果使用MySQL）
+  mysql:
+    host: "localhost"
+    port: 3306
+    database: "smartreader"
+    username: "root"
+    password: ""
+  
+  # PostgreSQL配置（如果使用PostgreSQL）
+  postgresql:
+    host: "localhost"
+    port: 5432
+    database: "smartreader"
+    username: "postgres"
+    password: ""
+
+# 功能开关
+features:
+  enable_llm_analysis: true
+  enable_context_management: true
+  enable_voice_allocation: true
+  enable_cache: true
+  enable_api_documentation: true
+  enable_metrics: true
+  enable_monitoring: true
+
+# 性能配置
+performance:
+  max_concurrent_requests: 100
+  request_timeout: 30
+  worker_processes: 1
+  
+  # 限流配置
+  rate_limit:
+    enabled: true
+    requests_per_minute: 60
+    requests_per_hour: 1000
+
+# 安全配置
+security:
+  enable_cors: true
+  enable_api_key: false
+  api_key_header: "X-API-Key"
+  
+  # 允许的IP地址（空列表表示允许所有）
+  allowed_ips: []
+  
+  # 阻止的IP地址
+  blocked_ips: []
+
+# 监控配置
+monitoring:
+  enable_metrics: true
+  metrics_port: 8081
+  health_check_interval: 30
+  
+  # 指标收集
+  metrics:
+    - "request_count"
+    - "response_time"
+    - "error_rate"
+    - "active_connections"
+    - "memory_usage"
+    - "cpu_usage"
+
+# 开发配置
+development:
+  debug_mode: false
+  auto_reload: true
+  show_errors: true
+  enable_swagger: true
+  
+  # 测试配置
+  testing:
+    mock_tts: true
+    mock_llm: true
+    test_data_path: "tests/data"

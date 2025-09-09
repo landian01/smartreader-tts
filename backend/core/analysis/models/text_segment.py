@@ -5,8 +5,14 @@ Text Segment Data Model
 """
 
 from typing import List, Optional, Dict, Any
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
 from enum import Enum
+
+try:
+    from pydantic import field_validator
+except ImportError:
+    # 兼容旧版本pydantic
+    from pydantic import validator as field_validator
 
 
 class SegmentType(Enum):
