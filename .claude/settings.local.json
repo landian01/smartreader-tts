@@ -1,39 +1,20 @@
 {
   "permissions": {
     "allow": [
-      "Bash(bash .claude/scripts/test-and-log.sh:*)",
-      "Bash(.claude/scripts/test-and-log.sh:*)",
-      "Bash(bash .claude/scripts/pm/*)",
-      "Bash(.claude/scripts/pm/*)",
-
-      "Bash(cat *)",
-      "Bash(cat:*)",
-      "Bash(composer *)",
-      "Bash(fi)",
-      "Bash(find *)",
-      "Bash(gh *)",
-      "Bash(git *)",
-      "Bash(grep *)",
-      "Bash(kill:*)",
-      "Bash(ln:*)",
-      "Bash(ls *)",
-      "Bash(mv *)",
-      "Bash(npm *)",
-      "Bash(npx *)",
-      "Bash(pnpm *)",
-      "Bash(pytest *)",
-      "Bash(python *)",
-      "Bash(rm *)",
-      "Bash(ruff check *)",
-      "Bash(ruff check:*)",
-      "Bash(sed *)",
+      "Bash(gh sub-issue:*)",
       "Bash(sed:*)",
-      "Bash(then)",
-      "Bash(touch *)",
-      "Bash(tree *)",
-      "List(**)",
-      "WebFetch(domain:github.com)",
-      "WebSearch"
-    ]
+      "Bash(gh label create:*)",
+      "Bash(mv:*)",
+      "Bash(for:*)",
+      "Bash(do)",
+      "Bash(github_url=\"https://github.com/landian01/smartreader-tts/issues/$i\")",
+      "Bash(rm:*)",
+      "Bash(done)",
+      "Bash(git checkout:*)",
+      "Bash(git pull:*)",
+      "Bash(git worktree add:*)"
+    ],
+    "deny": [],
+    "ask": []
   }
 }
